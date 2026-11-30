@@ -225,7 +225,7 @@ test('tambah Pihak, nama kosong dan ganda ditolak, yang dipakai tidak bisa dihap
   expect(sisa).toEqual([]);
 });
 
-test('tautan Komponen pembanding membuka halaman Komponen, dan Pengaturan ada di menu Lainnya', async ({ page }) => {
+test('tautan Komponen pembanding membuka halaman Komponen, dan Pengaturan ada di halaman Lainnya', async ({ page }) => {
   await page.goto('/pengaturan');
   await page.getByRole('link', { name: 'Atur komponen pembanding' }).click();
   await expect(page).toHaveURL(/\/pengaturan\/komponen$/);
@@ -234,8 +234,7 @@ test('tautan Komponen pembanding membuka halaman Komponen, dan Pengaturan ada di
   await expect(page).toHaveURL(/\/pengaturan$/);
 
   const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-  await nav.getByText('Lainnya').click();
-  await expect(nav.getByRole('link', { name: 'Pengaturan' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('pengaturan 375px tanpa scroll horizontal dan tap target 44px', async ({ page }) => {

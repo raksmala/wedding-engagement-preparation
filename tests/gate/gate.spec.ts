@@ -39,6 +39,7 @@ function rute(): { path: string; publik?: boolean }[] {
     { path: `/tugas?pic=${id.editor}&acara=${id.Lamaran}&status=belum` },
     { path: '/tugas?status=semua' },
     { path: '/kontribusi' },
+    { path: '/lainnya' },
     { path: '/pengaturan' },
     { path: `/pengaturan/komponen?kategori=${id.Venue}` },
     { path: '/share' },

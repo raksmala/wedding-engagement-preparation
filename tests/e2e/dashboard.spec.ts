@@ -205,42 +205,31 @@ test('tanpa data sama sekali, dashboard mengajak menambah vendor', async ({ page
   await expect(page).toHaveURL(/\/vendor\/baru$/);
 });
 
-test('navigasi bawah menandai halaman aktif dan menu lainnya hanya berisi halaman yang ada', async ({ page }) => {
+test('navigasi bawah menandai halaman aktif dan Lainnya membuka daftar halaman yang ada', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-  await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Beranda' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Tugas' })).not.toHaveAttribute('aria-current', 'page');
 
   await nav.getByRole('link', { name: 'Tugas' }).click();
   await expect(page).toHaveURL(/\/tugas$/);
   await expect(nav.getByRole('link', { name: 'Tugas' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Beranda' })).not.toHaveAttribute('aria-current', 'page');
 
-  const acara = nav.getByRole('link', { name: 'Acara' });
-  const ringkasLainnya = nav.locator('summary');
-  await expect(ringkasLainnya).not.toContainText('(halaman ini)');
-  await expect(acara).toBeHidden();
-  await nav.getByText('Lainnya').click();
-  await expect(acara).toBeVisible();
-  // Klik di luar menu menutupnya.
-  await page.getByRole('heading', { level: 1 }).click();
-  await expect(acara).toBeHidden();
-  await nav.getByText('Lainnya').click();
-  await expect(acara).toBeVisible();
-  const lainnya = nav.locator('.menu-lainnya a');
-  await expect(lainnya).toHaveText(['Acara', 'Komparasi', 'Pengaturan', 'Share Link']);
-  for (const a of await lainnya.all()) {
+  await nav.getByRole('link', { name: 'Lainnya' }).click();
+  await expect(page).toHaveURL(/\/lainnya$/);
+  await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1, name: 'Lainnya' })).toBeVisible();
+
+  const baris = page.locator('main .daftar-baris a');
+  await expect(baris).toHaveCount(4);
+  for (const a of await baris.all()) {
     const href = await a.getAttribute('href');
     expect((await page.request.get(href!, { maxRedirects: 0 })).status()).toBe(200);
   }
 
-  await acara.click();
+  await page.getByRole('link', { name: /^Acara/ }).click();
   await expect(page).toHaveURL(/\/acara$/);
-  await expect(nav.getByRole('link', { name: 'Acara' })).toBeHidden();
-  await expect(ringkasLainnya).toContainText('(halaman ini)');
-  await nav.getByText('Lainnya').click();
-  await expect(nav.getByRole('link', { name: 'Acara' })).toHaveAttribute('aria-current', 'page');
-  await page.keyboard.press('Escape');
-  await expect(nav.getByRole('link', { name: 'Acara' })).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('dashboard 375px tanpa scroll horizontal, tap target 44px, dan isi tidak tertutup navigasi', async ({ page }) => {
@@ -254,7 +243,7 @@ test('dashboard 375px tanpa scroll horizontal, tap target 44px, dan isi tidak te
     const lebih = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(lebih).toBe(false);
     const kecil = await page.evaluate(() =>
-      [...document.querySelectorAll('main a, main button, main select, main input, nav a, nav summary')]
+      [...document.querySelectorAll('main a, main button, main select, main input, nav a')]
         .map((el) => el.getBoundingClientRect())
         .filter((r) => r.height > 0 && r.height < 44).length,
     );
@@ -263,11 +252,11 @@ test('dashboard 375px tanpa scroll horizontal, tap target 44px, dan isi tidak te
   await cek();
   await item(page, 'Pelunasan Uji Venue Agenda').getByRole('button', { name: /Tandai dibayar/ }).click();
   await cek();
-  await page.getByRole('navigation', { name: 'Navigasi utama' }).getByText('Lainnya').click();
+  await page.goto('/lainnya');
   await cek();
 
   // Item terakhir bisa digulir sampai di atas navigasi bawah.
-  await page.keyboard.press('Escape');
+  await page.goto('/');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const bawahIsi = await page.locator('main').evaluate((el) => {
     const terakhir = el.lastElementChild?.getBoundingClientRect();

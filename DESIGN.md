@@ -65,7 +65,7 @@ Garis tipis ganda berwarna `--primary` sebagai pemisah di bawah judul halaman, m
 - Layar HP dirancang lebih dulu. Komparasi di HP butuh cara khusus supaya tetap terbaca, misalnya kolom Komponen yang menempel di kiri saat digeser.
 - Satu titik fokus per layar. Di dashboard titik fokusnya kelompok Terlambat.
 - Keputusan visual yang belum ada di file ini (radius, jarak, bayangan) dicatat di sini beserta alasannya saat dibuat.
-- Navigasi bawah: bar tetap di bawah layar dengan latar `--bg` dan garis atas `--garis`. Halaman aktif ditandai garis atas 3px `--primary` dan huruf tebal, jadi tidak hanya dibedakan warna. Tinggi item 56px supaya mudah diketuk dengan jempol.
+- Navigasi bawah: bar tetap di bawah layar dengan latar `--bg` dan garis atas `--garis`. Tiap item berisi ikon Phosphor 24px di atas label 0.75rem. Halaman aktif ditandai ikon `fill`, garis atas 3px `--primary`, dan huruf tebal, jadi tidak hanya dibedakan warna. Tinggi item 56px supaya mudah diketuk dengan jempol. Sementara berisi 4 item (Beranda, Vendor, Tugas, Lainnya), Uang menyusul di Task 10. Lainnya membuka halaman `/lainnya` (daftar Acara, Kontribusi, Share Link, Pengaturan), bukan menu popup. Komparasi dihitung aktif di Vendor, Acara, Share Link, dan Pengaturan di Lainnya.
 - Dashboard: kelompok Terlambat diberi bingkai 2px `--primary` dan judul lebih besar sebagai satu-satunya titik fokus. Kelompok lain memakai gaya `bagian` biasa.
 - Halaman Pembaca (`/s/[token]`, class `.halaman-pembaca`): lebar isi maksimal 720px, sama dengan shell Editor (`.isi-utama`), dengan padding 1rem di kiri dan kanan supaya tetap pas di 375px. Tanpa navigasi bawah dan tanpa link ke halaman Editor. Wordmark "Rendy & Dinar" menjadi judul halaman dengan motif garis ganda, label Share Link di bawahnya. Kartu dan status memakai gaya yang sama dengan halaman Editor.
 - Halaman 404 (`src/app/not-found.tsx`, class `.halaman-mandiri`): ukuran sama dengan `.halaman-pembaca`, tanpa navigasi bawah. Wordmark "Rendy & Dinar" sebagai judul, lalu tampilan kosong dengan link "Kembali ke dashboard".
@@ -88,7 +88,7 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 
 | Nilai | Dipakai di | Alasan |
 |---|---|---|
-| `1px solid var(--garis)` | Kartu, tampilan kosong, isian form, tombol sekunder, tabel Komparasi, menu Lainnya, garis atas navigasi bawah | Pemisah netral. Lolos 3:1 untuk batas komponen UI di atas `--bg` dan `#fff` |
+| `1px solid var(--garis)` | Kartu, tampilan kosong, isian form, tombol sekunder, tabel Komparasi, garis atas navigasi bawah | Pemisah netral. Lolos 3:1 untuk batas komponen UI di atas `--bg` dan `#fff` |
 | `1px solid var(--primary)` | `.pesan-galat`, `.dialog`, `.tombol-bahaya` | Menandai hal yang perlu perhatian tanpa warna baru |
 | `1px solid var(--accent)` | `.pesan-berhasil` | Pasangan `pesan-galat` untuk pesan berhasil |
 | `2px solid var(--primary)` | `.kelompok-terlambat` | Satu-satunya titik fokus dashboard, jadi bingkainya lebih tebal dari kartu biasa |

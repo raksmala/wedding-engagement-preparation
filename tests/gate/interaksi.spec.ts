@@ -32,26 +32,21 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await masukSebagaiEditor(page, EMAIL);
     });
 
-    test('menu Lainnya: Escape mengembalikan fokus, pindah halaman menutup menu', async ({ page }) => {
+    test('navigasi bawah: Lainnya membuka daftar, item aktif mengikuti halaman', async ({ page }) => {
       const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-      const ringkas = nav.locator('summary');
-      await ringkas.focus();
-      await page.keyboard.press('Enter');
-      await expect(nav.getByRole('link', { name: 'Komparasi' })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(nav.getByRole('link', { name: 'Komparasi' })).toBeHidden();
-      await expect(ringkas).toBeFocused();
-
-      await ringkas.click();
-      await nav.getByRole('link', { name: 'Share Link' }).click();
+      await page.goto('/lainnya');
+      await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
+      await page.getByRole('link', { name: /^Share Link/ }).click();
       await expect(page).toHaveURL(/\/share$/);
-      await expect(nav.getByRole('link', { name: 'Share Link' })).toBeHidden();
+      await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
 
       await page.goto(`/vendor/${id.alpha}`);
       await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
-      await nav.getByRole('link', { name: 'Kontribusi' }).click();
+      await page.goto(`/komparasi/${id.Venue}`);
+      await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
+      await page.goto('/lainnya');
+      await page.getByRole('link', { name: /^Kontribusi/ }).click();
       await expect(page).toHaveURL(/\/kontribusi$/);
-      await expect(nav.getByRole('link', { name: 'Kontribusi' })).toHaveAttribute('aria-current', 'page');
     });
 
     test('login: pesan galat dan tombol Google berganti label', async ({ browser }) => {
