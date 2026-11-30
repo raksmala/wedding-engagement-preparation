@@ -1249,3 +1249,17 @@ details[open] > summary::after {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.langkah-berikutnya {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.langkah-berikutnya p {
+  margin: 0;
+}
+
+.langkah-perhatian {
+  border: 2px solid var(--primary);
+}

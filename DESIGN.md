@@ -92,6 +92,7 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 | `1px solid var(--primary)` | `.pesan-galat`, `.dialog`, `.tombol-bahaya` | Menandai hal yang perlu perhatian tanpa warna baru |
 | `1px solid var(--accent)` | `.pesan-berhasil` | Pasangan `pesan-galat` untuk pesan berhasil |
 | `2px solid var(--primary)` | `.kelompok-terlambat` | Satu-satunya titik fokus dashboard, jadi bingkainya lebih tebal dari kartu biasa |
+| `2px solid var(--primary)` | `.langkah-perhatian` (kotak Langkah berikutnya, nada perhatian) | Pembayaran terlambat harus langsung terbaca, sama seperti `.kelompok-terlambat` |
 | `3px` garis atas `--primary` | Item navigasi bawah yang aktif | Penanda halaman aktif selain warna dan tebal huruf |
 | Blok `5px` dengan garis atas dan bawah `1px --primary` | `.judul-halaman::after` | Motif garis tipis ganda (jarak 3px di antara dua garis) |
 | `outline: 2px solid var(--primary)`, `outline-offset: 2px` | `:focus-visible` global | Fokus keyboard selalu terlihat. 8.90:1 di atas `--bg`, 5.75:1 di atas `--surface` |
