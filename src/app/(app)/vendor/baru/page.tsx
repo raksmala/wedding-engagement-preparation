@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { createClient } from '@/lib/supabase/server';
 import { FormVendor } from '../FormVendor';
 
@@ -13,13 +12,8 @@ export default async function VendorBaruPage() {
 
   return (
     <>
-      <JudulHalaman judul="Tambah vendor" />
+      <KepalaHalaman judul="Tambah vendor" kembali={{ href: '/vendor', label: 'Kembali ke daftar vendor' }} />
       <FormVendor kategori={kategori.data} acara={acara.data} />
-      <p>
-        <Link href="/vendor" className="tautan-aksi">
-          Kembali ke daftar vendor
-        </Link>
-      </p>
     </>
   );
 }

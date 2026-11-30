@@ -83,7 +83,7 @@ async function isiPaketGold(page: Page, urlVendor: string) {
   await page.getByLabel('Syarat DP').fill('DP 30%, pelunasan H-14');
   await page.getByLabel('Lain-lain').fill('Gratis sesi prewedding');
   await page.getByRole('button', { name: 'Simpan paket' }).click();
-  await expect(page).toHaveURL(urlVendor);
+  await expect(page).toHaveURL(`${urlVendor}?tab=paket`);
 }
 
 test('tambah Komponen dan Paket, nilai tampil di detail vendor', async ({ page }) => {
@@ -123,7 +123,7 @@ test('lampiran: unggah PNG tampil di daftar, file salah ditolak, hapus lewat kon
   await page.getByLabel('Nama paket').fill('Uji Gold');
   await page.getByLabel('Harga').fill('8.500.000');
   await page.getByRole('button', { name: 'Simpan paket' }).click();
-  await expect(page).toHaveURL(urlVendor);
+  await expect(page).toHaveURL(`${urlVendor}?tab=paket`);
 
   const paket = page.getByRole('listitem').filter({ hasText: 'Uji Gold' });
   await paket.getByLabel('Unggah lampiran').setInputFiles(TXT);

@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { createClient } from '@/lib/supabase/server';
 import { FormVendor } from '../../FormVendor';
 
@@ -26,7 +25,7 @@ export default async function UbahVendorPage({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <JudulHalaman judul={`Ubah ${v.nama}`} />
+      <KepalaHalaman judul={`Ubah ${v.nama}`} kembali={{ href: `/vendor/${v.id}`, label: 'Kembali ke vendor' }} />
       <FormVendor
         awal={{
           id: v.id,
@@ -42,11 +41,6 @@ export default async function UbahVendorPage({ params }: { params: Promise<{ id:
         kategori={kategori.data.filter((k) => !k.arsip || k.id === v.kategori_vendor_id)}
         acara={acara.data}
       />
-      <p>
-        <Link href={`/vendor/${v.id}`} className="tautan-aksi">
-          Kembali ke detail vendor
-        </Link>
-      </p>
     </>
   );
 }

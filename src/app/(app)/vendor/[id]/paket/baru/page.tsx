@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import type { TipeKomponen } from '@/lib/komponen';
 import { createClient } from '@/lib/supabase/server';
 import { adalahUuid } from '@/lib/validasi';
@@ -29,17 +28,15 @@ export default async function PaketBaruPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <JudulHalaman judul={`Tambah paket ${vendor.nama}`} />
+      <KepalaHalaman
+        judul={`Tambah paket ${vendor.nama}`}
+        kembali={{ href: `/vendor/${vendor.id}?tab=paket`, label: 'Kembali ke vendor' }}
+      />
       <FormPaket
         vendorId={vendor.id}
         kategoriId={vendor.kategori_vendor_id}
         komponen={komponen.map((k) => ({ ...k, tipe: k.tipe as TipeKomponen }))}
       />
-      <p>
-        <Link href={`/vendor/${vendor.id}`} className="tautan-aksi">
-          Kembali ke detail vendor
-        </Link>
-      </p>
     </>
   );
 }

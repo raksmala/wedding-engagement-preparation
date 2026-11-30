@@ -133,6 +133,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(simpanStatus).toBeEnabled();
       await simpanStatus.click();
       await expect(sheetStatus).toBeHidden();
+      await expect(page.getByTestId('status-vendor')).toHaveText('Selesai');
 
       await page.goto(`/vendor/${id.beta}`);
       await expect(page.getByRole('link', { name: 'Chat WhatsApp' })).toHaveCount(0);
@@ -339,7 +340,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.getByText('Kontak dan catatan').click();
       await expect(page.getByText('Uji catatan gamma')).toBeVisible();
       await page.goto(`/vendor/${id.gamma}/ubah`);
-      await page.getByRole('link', { name: 'Kembali ke detail vendor' }).click();
+      await page.getByRole('link', { name: 'Kembali ke vendor' }).click();
       await expect(page).toHaveURL(new RegExp(`/vendor/${id.gamma}$`));
 
       await page.goto(`/vendor/${id.alpha}/paket/baru`);
@@ -347,8 +348,8 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
         'href',
         `/pengaturan/komponen?kategori=${id.Venue}`,
       );
-      await page.getByRole('link', { name: 'Kembali ke detail vendor' }).click();
-      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}$`));
+      await page.getByRole('link', { name: 'Kembali ke vendor' }).click();
+      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}\\?tab=paket$`));
 
       await page.goto(`/komparasi/${id.Venue}?acara=${id.Lamaran}`);
       await page.getByRole('link', { name: 'Lihat semua paket' }).click();

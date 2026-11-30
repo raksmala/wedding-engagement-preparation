@@ -263,3 +263,20 @@ test('layout 375px tanpa scroll horizontal dan tap target 44px', async ({ page }
     expect(kecil).toBe(0);
   }
 });
+
+test('form vendor baru di 375px: bar Simpan dan Batal terlihat tanpa scroll dan tidak melebarkan halaman', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/vendor/baru');
+  const simpan = page.getByRole('button', { name: 'Simpan' });
+  const batal = page.getByRole('link', { name: 'Batal' });
+  await expect(simpan).toBeInViewport({ ratio: 1 });
+  await expect(batal).toBeInViewport({ ratio: 1 });
+  const kotak = await simpan.boundingBox();
+  expect(kotak!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await expect(page.getByRole('group', { name: 'Data vendor' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Kontak' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Acara' })).toBeVisible();
+  await batal.click();
+  await expect(page).toHaveURL(/\/vendor$/);
+});

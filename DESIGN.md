@@ -197,6 +197,15 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | Garis bawah tab aktif `3px --primary` | `Tab` | Penanda aktif tidak hanya warna: ada latar `--kartu`, teks tebal, dan garis |
 | Chip filter tinggi `44px`, aktif tebal dan bergaris bawah | `ChipFilter` | Tap target 44px. Aktif tetap terbaca tanpa warna |
 
+### Form halaman penuh (Vendor dan Paket)
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.kelompok-form`: `fieldset` `.kartu`, padding `1rem`, jarak isi `1rem` | Bagian "Data vendor", "Kontak", "Acara", "Paket", "Komponen", "Keterangan tambahan" | Form panjang dipecah per topik supaya pengguna tahu posisinya, dengan kartu yang sudah ada tanpa gaya baru |
+| Legend Source Sans 3 `1.125rem`, tebal 700 | `.kelompok-form legend` | Judul bagian kecil, jadi bukan Cormorant (serif tipis sulit dibaca di ukuran ini) |
+| `.bar-simpan`: `position: sticky`, `bottom: calc(56px + env(safe-area-inset-bottom))`, latar `--bg`, garis atas `1px --garis-tipis`, tanpa bayangan | `BarSimpan` (Simpan dan Batal) | Tombol simpan tetap terlihat di atas navigasi bawah (56px). Bayangan hanya dua, jadi bar dibedakan dengan garis atas |
+| Jarak antar kartu form `0.75rem` | `.form-halaman` | Sama dengan jarak antar kartu di daftar |
+
 ### Detail Vendor
 
 | Nilai | Dipakai di | Alasan |

@@ -136,6 +136,7 @@ test('DP dibayar, pelunasan dijadwalkan lalu ditandai dibayar, kelebihan bayar, 
   await form.getByLabel('Dibayar oleh').selectOption({ label: 'Keluarga Wanita' });
   await form.getByRole('button', { name: 'Simpan' }).click();
   await expect(form).toHaveCount(0);
+  await expect(page.locator('#judul-pembayaran')).toBeFocused();
   await expect(kontrak(page).getByText('Lunas', { exact: true })).toBeVisible();
   await expect(ringkas.locator('div', { hasText: 'Sisa Tagihan' })).toContainText('Rp 0');
   await expect(pelunasan).toContainText('oleh Keluarga Wanita');

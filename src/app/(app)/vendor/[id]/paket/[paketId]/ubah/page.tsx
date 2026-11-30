@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import type { TipeKomponen } from '@/lib/komponen';
 import { formatRupiah } from '@/lib/rupiah';
 import { createClient } from '@/lib/supabase/server';
@@ -35,7 +34,10 @@ export default async function UbahPaketPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <JudulHalaman judul={`Ubah paket ${p.nama}`} />
+      <KepalaHalaman
+        judul={`Ubah paket ${p.nama}`}
+        kembali={{ href: `/vendor/${id}?tab=paket`, label: 'Kembali ke vendor' }}
+      />
       <FormPaket
         vendorId={id}
         kategoriId={vendor.data.kategori_vendor_id}
@@ -51,11 +53,6 @@ export default async function UbahPaketPage({ params }: { params: Promise<{ id: 
           nilai: Object.fromEntries(p.nilai_komponen.map((n) => [n.komponen_id, n.nilai])),
         }}
       />
-      <p>
-        <Link href={`/vendor/${id}`} className="tautan-aksi">
-          Kembali ke detail vendor
-        </Link>
-      </p>
     </>
   );
 }
