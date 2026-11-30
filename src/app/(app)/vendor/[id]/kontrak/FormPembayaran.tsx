@@ -1,11 +1,10 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
+import { LABEL_JENIS } from '@/lib/jenisPembayaran';
 import { simpanPembayaran, type HasilPembayaran, type NilaiPembayaran } from './actions';
 
 export type PihakPilihan = { id: string; nama: string };
-
-export const LABEL_JENIS = { dp: 'DP', termin: 'Termin', pelunasan: 'Pelunasan' } as const;
 
 export function FormPembayaran({
   kontrakId,

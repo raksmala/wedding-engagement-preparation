@@ -1,10 +1,10 @@
 import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { Rupiah } from '@/components/Rupiah';
+import { LABEL_JENIS } from '@/lib/jenisPembayaran';
 import { createClient } from '@/lib/supabase/server';
 import { hariIniJakarta } from '@/lib/tanggal';
 import { ringkasUang } from '@/lib/uang';
-import { LABEL_JENIS } from '../vendor/[id]/kontrak/FormPembayaran';
 import { BarisPembayaranUang, type BarisUang } from './BarisPembayaranUang';
 import { TabUang } from './TabUang';
 

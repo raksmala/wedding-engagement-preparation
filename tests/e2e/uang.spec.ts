@@ -146,6 +146,9 @@ test('Terjadwal diurut Jatuh Tempo dengan Terlambat di atas, Dibayar diurut tang
   expect(urutanT.map((t) => /Uji Uang \w+/.exec(t)![0])).toEqual(['Uji Uang Telat', 'Uji Uang Besok', 'Uji Uang Nanti']);
   await expect(baris(page, 'Uji Uang Telat').filter({ hasText: 'Jatuh tempo' })).toContainText('Terlambat');
   await expect(baris(page, 'Uji Uang Besok')).not.toContainText('Terlambat');
+  // Chip jenis dan nama tombol memakai label Jenis Pembayaran, bukan 'undefined'.
+  await expect(baris(page, 'Uji Uang Besok').locator('.chip-netral').first()).toHaveText('Termin');
+  await expect(baris(page, 'Uji Uang Besok').getByRole('button', { name: /^Tandai dibayar: Termin Uji Uang Besok/ })).toBeVisible();
 
   const dibayar = bagian(page, /^Dibayar/);
   const urutanD = (await dibayar.getByRole('listitem').allInnerTexts()).filter((t) => t.includes('Uji Uang'));

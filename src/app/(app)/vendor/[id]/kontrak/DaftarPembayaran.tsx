@@ -8,7 +8,8 @@ import { UnggahLampiran, type BerkasLampiran } from '@/components/UnggahLampiran
 import { formatRupiah } from '@/lib/rupiah';
 import { formatTanggal } from '@/lib/tanggal';
 import { hapusPembayaran, type NilaiPembayaran } from './actions';
-import { FormPembayaran, LABEL_JENIS, type PihakPilihan } from './FormPembayaran';
+import { LABEL_JENIS } from '@/lib/jenisPembayaran';
+import { FormPembayaran, type PihakPilihan } from './FormPembayaran';
 import { FormTandaiDibayar } from './FormTandaiDibayar';
 
 export type BarisPembayaran = {
