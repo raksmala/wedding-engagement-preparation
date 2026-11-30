@@ -236,17 +236,19 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await editor.from('tugas').update({ log_kontak_id: log!.id }).eq('id', data!.id);
 
       await page.goto('/tugas');
-      await page.getByRole('button', { name: 'Ubah tugas Uji Gate Follow-up Alpha' }).click();
-      const form = page.getByRole('form', { name: 'Form tugas' });
+      await page.getByRole('button', { name: 'Uji Gate Follow-up Alpha', exact: true }).click();
+      const form = page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('form', { name: 'Form tugas' });
       await expect(form.getByText('Vendor mengikuti log kontak asal tugas ini.')).toBeVisible();
       await expect(form.locator('select[name=vendor_id]')).toHaveCount(0);
       await form.getByRole('button', { name: 'Batal' }).click();
 
-      await page.getByRole('button', { name: 'Hapus tugas Uji Gate Tugas Minggu Ini' }).click();
-      const dialog = page.getByRole('dialog');
+      await page.getByRole('button', { name: 'Uji Gate Tugas Minggu Ini', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Hapus tugas' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Hapus tugas?' });
       await expect(dialog.getByRole('button', { name: 'Batal' })).toBeFocused();
       await dialog.getByRole('button', { name: 'Batal' }).click();
       await expect(dialog).toBeHidden();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Tutup' }).click();
 
       await page.goto(`/tugas?vendor=${id.gamma}`);
       await page.getByRole('link', { name: 'Hapus filter' }).click();
@@ -361,8 +363,9 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(page).toHaveURL(/\/vendor$/);
 
       await page.goto('/tugas');
-      await page.getByRole('button', { name: 'Hapus tugas Uji Gate Tugas Tanpa Tanggal' }).click();
-      await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
+      await page.getByRole('button', { name: 'Uji Gate Tugas Tanpa Tanggal', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Hapus tugas' }).click();
+      await page.getByRole('dialog', { name: 'Hapus tugas?' }).getByRole('button', { name: 'Hapus', exact: true }).click();
       await expect(page.getByText('Uji Gate Tugas Tanpa Tanggal')).toHaveCount(0);
 
       await page.goto('/pengaturan');

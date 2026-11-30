@@ -1,15 +1,18 @@
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { ChipFilter } from '@/components/ChipFilter';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { embedSatu } from '@/lib/embed';
+import { bacaPilihan, hrefFilter } from '@/lib/filterUrl';
 import { jejakAudit } from '@/lib/jejak';
 import { createClient } from '@/lib/supabase/server';
 import { hariIniJakarta } from '@/lib/tanggal';
 import { tugasTerlambat } from '@/lib/tugas';
 import { adalahUuid } from '@/lib/validasi';
 import { DaftarTugas, type BarisTugas } from './DaftarTugas';
+import { TombolTambahTugas } from './TombolTambahTugas';
 
-const FILTER_STATUS = { belum: 'Belum selesai', selesai: 'Selesai', semua: 'Semua status' } as const;
-type FilterStatus = keyof typeof FILTER_STATUS;
+const CHIP_STATUS = { belum: 'Belum', selesai: 'Selesai', semua: 'Semua' } as const;
+type FilterStatus = keyof typeof CHIP_STATUS;
 
 function satu(nilai: string | string[] | undefined): string | undefined {
   return Array.isArray(nilai) ? nilai[0] : nilai;
@@ -28,8 +31,7 @@ export default async function TugasPage({
   const picId = picParam && adalahUuid(picParam) ? picParam : '';
   const acaraId = acaraParam && adalahUuid(acaraParam) ? acaraParam : '';
   const vendorId = vendorParam && adalahUuid(vendorParam) ? vendorParam : '';
-  const status: FilterStatus =
-    statusParam && Object.hasOwn(FILTER_STATUS, statusParam) ? (statusParam as FilterStatus) : 'belum';
+  const status = bacaPilihan(statusParam, Object.keys(CHIP_STATUS) as FilterStatus[], 'belum');
   const adaFilter = !!(picId || acaraId || vendorId) || status !== 'belum';
 
   const supabase = await createClient();
@@ -77,58 +79,45 @@ export default async function TugasPage({
     diubah: jejakAudit(t.diubah_oleh, t.diubah_pada, nama),
   }));
 
+  const sekarang: Record<string, string> = {};
+  for (const [k, v] of Object.entries(sp)) {
+    const pertama = satu(v);
+    if (pertama !== undefined) sekarang[k] = pertama;
+  }
+  const href = (kunci: string, nilai: string | null) => hrefFilter('/tugas', sekarang, kunci, nilai);
+
   return (
     <>
-      <JudulHalaman judul="Tugas" />
+      <KepalaHalaman
+        judul="Tugas"
+        aksiKustom={
+          <TombolTambahTugas editor={editor.data} vendor={vendor.data} acara={acara.data} picAwal={saatIni.data ?? ''} />
+        }
+      />
 
-      <form method="get" action="/tugas" className="filter filter-empat" role="search" aria-label="Filter tugas">
-        <label>
-          PIC
-          <select name="pic" defaultValue={picId}>
-            <option value="">Semua PIC</option>
-            {editor.data.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Acara
-          <select name="acara" defaultValue={acaraId}>
-            <option value="">Semua acara</option>
-            {acara.data.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Vendor
-          <select name="vendor" defaultValue={vendorId}>
-            <option value="">Semua vendor</option>
-            {vendor.data.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Status
-          <select name="status" defaultValue={status}>
-            {(Object.keys(FILTER_STATUS) as FilterStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {FILTER_STATUS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="tombol-utama">
-          Terapkan
-        </button>
-      </form>
+      <ChipFilter
+        label="Filter status"
+        item={(Object.keys(CHIP_STATUS) as FilterStatus[]).map((s) => ({
+          // Belum adalah bawaan, jadi chipnya hanya menghapus key status.
+          href: href('status', s === 'belum' ? null : s),
+          label: CHIP_STATUS[s],
+          aktif: status === s,
+        }))}
+      />
+      <ChipFilter
+        label="Filter PIC"
+        item={[
+          { href: href('pic', null), label: 'Semua PIC', aktif: !picId },
+          ...editor.data.map((e) => ({ href: href('pic', e.id), label: e.nama, aktif: picId === e.id })),
+        ]}
+      />
+      <ChipFilter
+        label="Filter acara"
+        item={[
+          { href: href('acara', null), label: 'Semua acara', aktif: !acaraId },
+          ...acara.data.map((a) => ({ href: href('acara', a.id), label: a.nama, aktif: acaraId === a.id })),
+        ]}
+      />
 
       <DaftarTugas
         baris={baris}

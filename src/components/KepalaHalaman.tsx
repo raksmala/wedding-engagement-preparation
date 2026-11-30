@@ -7,10 +7,13 @@ export function KepalaHalaman({
   judul,
   kembali,
   aksi,
+  aksiKustom,
 }: {
   judul: string;
   kembali?: Tautan;
   aksi?: Tautan;
+  // Aksi yang bukan link (misalnya membuka sheet). Dipakai hanya kalau `aksi` tidak diberikan.
+  aksiKustom?: React.ReactNode;
 }) {
   return (
     <header className="kepala-halaman">
@@ -25,7 +28,9 @@ export function KepalaHalaman({
           <Plus size={20} aria-hidden="true" />
           <span className="sr-saja kepala-halaman-aksi-teks">{aksi.label}</span>
         </Link>
-      ) : null}
+      ) : (
+        (aksiKustom ?? null)
+      )}
     </header>
   );
 }

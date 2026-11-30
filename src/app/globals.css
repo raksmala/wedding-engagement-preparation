@@ -1203,6 +1203,18 @@ details[open] > summary::after {
   padding: 0 0.5rem;
 }
 
+button.kepala-halaman-aksi {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+}
+
+button.kepala-halaman-aksi:hover {
+  background: var(--surface);
+}
+
 /* Dasarnya .sr-saja (di JSX). Dari 400px ke atas label tampil di samping ikon. */
 @media (min-width: 400px) {
   .kepala-halaman-aksi-teks {
@@ -1351,4 +1363,77 @@ details[open] > summary::after {
 .ringkasan-uang dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* Kartu Tugas: tombol centang 44px di kiri, judul sebagai tombol yang meluas ke seluruh kartu. */
+.kartu-tugas {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.kartu-tugas .tugas-centang {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.kartu-tugas .tugas-centang:hover {
+  background: var(--surface);
+}
+
+.kartu-tugas .tugas-isi {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kartu-tugas p.tugas-judul {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-ketuk button.tombol-judul {
+  position: static;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teks);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.kartu-ketuk button.tombol-judul::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.kartu-tugas .tugas-selesai .tombol-judul {
+  text-decoration: line-through;
+}
+
+.kartu-tugas .label-kecil {
+  margin: 0;
+}
+
+.kartu-tugas .chip {
+  margin: 0 0 0.25rem;
 }

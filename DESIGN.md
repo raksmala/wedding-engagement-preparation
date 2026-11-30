@@ -205,6 +205,14 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | Garis bawah tab aktif `3px --primary` | `Tab` | Penanda aktif tidak hanya warna: ada latar `--kartu`, teks tebal, dan garis |
 | Chip filter tinggi `44px`, aktif tebal dan bergaris bawah | `ChipFilter` | Tap target 44px. Aktif tetap terbaca tanpa warna |
 
+### Tugas
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.kartu-tugas`: flex, tombol centang `44x44px` di kiri (`CheckCircle` 28px, `--primary`, `fill` kalau selesai), isi `min-width: 0` | Kartu Tugas | Tap target 44px untuk aksi yang paling sering dipakai. Isi boleh menyusut supaya judul panjang pecah di dalam kartu |
+| `.tombol-judul`: tombol tanpa bingkai, `1.125rem` 700, `min-height: 44px`, `::after` seluas kartu, judul selesai dicoret | Kartu Tugas | Sama dengan judul kartu Vendor, tapi tombol karena mengetuk membuka sheet, bukan pindah halaman |
+| `button.kepala-halaman-aksi`: tanpa bingkai, teks `--primary`, sama 44x44px dengan varian link | `KepalaHalaman` (prop `aksiKustom`) | Aksi di kepala halaman yang membuka sheet tidak boleh berupa link, tapi tampilannya harus sama dengan varian link |
+
 ### Form halaman penuh (Vendor dan Paket)
 
 | Nilai | Dipakai di | Alasan |
