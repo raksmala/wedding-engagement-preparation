@@ -274,9 +274,11 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.getByRole('form', { name: 'Ubah nama Rendy' }).getByRole('button', { name: 'Batal' }).click();
       await expect(ubah).toBeFocused();
 
+      await page.getByRole('button', { name: 'Tambah pihak' }).click();
       const tambah = page.getByRole('form', { name: 'Tambah pihak' });
       await tambah.getByRole('textbox').fill('Uji Gate Pihak');
-      await tambah.getByRole('button').click();
+      await tambah.getByRole('button', { name: 'Tambah pihak' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await page.getByRole('button', { name: 'Hapus Uji Gate Pihak' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
       await expect(page.getByRole('heading', { name: 'Uji Gate Pihak' })).toHaveCount(0);
@@ -288,15 +290,14 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(page.getByRole('button', { name: 'Naik Uji Kapasitas' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Turun Uji Parkir Luas' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Turun Uji Kapasitas' })).toBeEnabled();
-      await page.getByRole('link', { name: 'Ubah Uji Kapasitas' }).click();
-      await expect(page).toHaveURL(new RegExp(`ubah=${id.kapasitas}`));
-      await expect(page.getByLabel('Nama')).toHaveValue('Uji Kapasitas');
-      await page.getByRole('link', { name: 'Batal ubah' }).click();
-      await expect(page).toHaveURL(new RegExp(`\\?kategori=${id.Venue}$`));
+      await page.getByRole('button', { name: 'Ubah Uji Kapasitas' }).click();
+      await expect(page.getByLabel('Nama komponen')).toHaveValue('Uji Kapasitas');
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await page.getByRole('button', { name: 'Hapus Uji Kapasitas' }).click();
       await expect(page.getByRole('dialog')).toContainText(/2 paket/i);
       await page.getByRole('dialog').getByRole('button', { name: 'Batal' }).click();
-      await page.getByRole('link', { name: 'Kembali ke pengaturan' }).click();
+      await page.getByRole('link', { name: 'Kembali ke Pengaturan' }).click();
       await expect(page).toHaveURL(/\/pengaturan$/);
     });
 
@@ -369,9 +370,11 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(page.getByText('Uji Gate Tugas Tanpa Tanggal')).toHaveCount(0);
 
       await page.goto('/pengaturan');
+      await page.getByRole('button', { name: 'Tambah kategori' }).click();
       const tambah = page.getByRole('form', { name: 'Tambah kategori' });
       await tambah.getByRole('textbox').fill('Uji Gate Kategori');
-      await tambah.getByRole('button').click();
+      await tambah.getByRole('button', { name: 'Tambah kategori' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await expect(page.getByRole('heading', { name: 'Uji Gate Kategori' })).toBeVisible();
       await page.getByRole('button', { name: 'Hapus Uji Gate Kategori' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();

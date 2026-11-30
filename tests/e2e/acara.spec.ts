@@ -50,15 +50,15 @@ test('daftar menampilkan 4 Acara default dengan Tanggal belum pasti', async ({ p
 
 test('mengubah tanggal dan lokasi, lalu perkiraan', async ({ page }) => {
   await page.goto('/acara');
-  await page.getByRole('link', { name: 'Ubah Lamaran' }).click();
+  await page.getByRole('link', { name: 'Lamaran', exact: true }).click();
   await page.getByLabel('Tanggal', { exact: true }).fill('2026-12-20');
   await page.getByLabel('Lokasi').fill('Rumah keluarga Dinar');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/\/acara$/);
-  await expect(kartu(page, 'Lamaran').getByText('20 Desember 2026')).toBeVisible();
+  await expect(kartu(page, 'Lamaran').locator('.nominal-besar')).toHaveText('20 Desember 2026');
   await expect(kartu(page, 'Lamaran').getByText('Rumah keluarga Dinar')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Ubah Resepsi' }).click();
+  await page.getByRole('link', { name: 'Resepsi', exact: true }).click();
   await page.getByLabel('Perkiraan').fill('pertengahan 2027');
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(kartu(page, 'Resepsi').getByText('Perkiraan: pertengahan 2027')).toBeVisible();
@@ -78,7 +78,7 @@ test('menambah dan menghapus Acara dengan konfirmasi, Escape membatalkan', async
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(kartu(page, 'Acara Uji Satu')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Ubah Acara Uji Satu' }).click();
+  await page.getByRole('link', { name: 'Acara Uji Satu', exact: true }).click();
   await page.getByRole('button', { name: 'Hapus acara' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -90,4 +90,17 @@ test('menambah dan menghapus Acara dengan konfirmasi, Escape membatalkan', async
   await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
   await expect(page).toHaveURL(/\/acara$/);
   await expect(page.getByRole('heading', { name: 'Acara Uji Satu' })).toHaveCount(0);
+});
+
+test('kepala halaman: kembali ke Lainnya, kartu bisa diketuk, detail kembali ke daftar', async ({ page }) => {
+  await page.goto('/acara');
+  await expect(page.getByRole('link', { name: 'Kembali ke Lainnya' })).toHaveAttribute('href', '/lainnya');
+  await expect(kartu(page, 'Akad').locator('.chip-lembut', { hasText: 'Tanggal belum pasti' })).toBeVisible();
+  // Mengetuk bagian kartu mana pun membuka detail.
+  const kotak = (await kartu(page, 'Akad').boundingBox())!;
+  await page.mouse.click(kotak.x + kotak.width - 8, kotak.y + kotak.height - 8);
+  await expect(page).toHaveURL(/\/acara\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Akad' })).toBeVisible();
+  await page.getByRole('link', { name: 'Kembali ke daftar acara' }).click();
+  await expect(page).toHaveURL(/\/acara$/);
 });

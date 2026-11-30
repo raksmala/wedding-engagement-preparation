@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { createClient } from '@/lib/supabase/server';
 import { FormAcara } from './FormAcara';
 import { TombolHapus } from './TombolHapus';
@@ -13,11 +12,8 @@ export default async function UbahAcaraPage({ params }: { params: Promise<{ id: 
   if (id === 'baru') {
     return (
       <>
-        <JudulHalaman judul="Tambah acara" />
+        <KepalaHalaman judul="Tambah acara" kembali={{ href: '/acara', label: 'Kembali ke daftar acara' }} />
         <FormAcara />
-        <p>
-          <Link href="/acara" className="tautan-aksi">Kembali ke daftar acara</Link>
-        </p>
       </>
     );
   }
@@ -34,12 +30,9 @@ export default async function UbahAcaraPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <JudulHalaman judul={data.nama} />
+      <KepalaHalaman judul={data.nama} kembali={{ href: '/acara', label: 'Kembali ke daftar acara' }} />
       <FormAcara acara={data} />
       <TombolHapus id={data.id} nama={data.nama} />
-      <p>
-        <Link href="/acara" className="tautan-aksi">Kembali ke daftar acara</Link>
-      </p>
     </>
   );
 }

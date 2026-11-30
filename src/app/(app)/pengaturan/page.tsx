@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { createClient } from '@/lib/supabase/server';
 import { DaftarPengaturan, type ItemPengaturan } from './DaftarPengaturan';
 
@@ -47,10 +47,10 @@ export default async function PengaturanPage() {
 
   return (
     <>
-      <JudulHalaman judul="Pengaturan" />
+      <KepalaHalaman judul="Pengaturan" kembali={{ href: '/lainnya', label: 'Kembali ke Lainnya' }} />
       <p>
-        Pihak dan kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan. Yang diarsipkan hilang dari
-        pilihan form, tetapi tetap tampil di data lama.
+        Pihak dan kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan. Yang diarsipkan hilang dari pilihan
+        form, tetapi tetap tampil di data lama.
       </p>
 
       <section className="bagian" aria-labelledby="judul-pihak">
@@ -72,7 +72,7 @@ export default async function PengaturanPage() {
       <section className="bagian" aria-labelledby="judul-komponen">
         <h2 id="judul-komponen">Komponen pembanding</h2>
         <p className="teks-lembut">Butir yang dibandingkan antarpaket, diatur per Kategori Vendor.</p>
-        <Link href="/pengaturan/komponen" className="tautan-aksi">
+        <Link href="/pengaturan/komponen" className="tombol-sekunder">
           Atur komponen pembanding
         </Link>
       </section>

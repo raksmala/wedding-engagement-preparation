@@ -235,7 +235,7 @@ test('nomor WhatsApp tidak dikenali menampilkan petunjuk dan tersimpan apa adany
 test('menghapus Acara yang dipakai vendor menampilkan pesan', async ({ page }) => {
   await tambahFotoA(page);
   await page.goto('/acara');
-  await page.getByRole('link', { name: 'Ubah Lamaran' }).click();
+  await page.getByRole('link', { name: 'Lamaran', exact: true }).click();
   await page.getByRole('button', { name: 'Hapus acara' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
   await expect(

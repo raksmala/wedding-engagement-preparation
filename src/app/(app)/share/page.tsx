@@ -1,5 +1,6 @@
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { createClient } from '@/lib/supabase/server';
+import { TombolBuatLink } from './TombolBuatLink';
 import { DaftarShareLink, type BarisShareLink } from './DaftarShareLink';
 
 export default async function SharePage() {
@@ -25,10 +26,14 @@ export default async function SharePage() {
 
   return (
     <>
-      <JudulHalaman judul="Share Link" />
+      <KepalaHalaman
+        judul="Share Link"
+        kembali={{ href: '/lainnya', label: 'Kembali ke Lainnya' }}
+        aksiKustom={<TombolBuatLink />}
+      />
       <p>
-        Share Link membuat keluarga bisa melihat bagian yang dipilih tanpa login. Pembaca hanya bisa melihat,
-        tidak bisa mengubah data.
+        Share Link membuat keluarga bisa melihat bagian yang dipilih tanpa login. Pembaca hanya bisa melihat, tidak bisa
+        mengubah data.
       </p>
       <DaftarShareLink baris={baris} />
     </>

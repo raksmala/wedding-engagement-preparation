@@ -232,6 +232,16 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.kontak-catatan`: `details.kartu` tanpa padding vertikal, `summary` tinggi `44px` | Kontak dan catatan | Isi sekunder disembunyikan, ringkasan tetap bisa diketuk dan dioperasikan keyboard dengan cincin fokus 2px bawaan |
 | Margin bawah `1rem` pada `.langkah-berikutnya` | Kotak Langkah berikutnya | Jarak ke kotak berikutnya sama dengan baris di atasnya |
 
+### Acara, Share Link, Pengaturan, Komponen
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.kartu-acara`: `.kartu-ketuk` dengan tanggal `.nominal-besar`, nama `h2` `1.125rem` bobot 700 (font isi), lokasi `.label-kecil` | Daftar Acara | Tanggal adalah hal pertama yang dicari, nama dan lokasi mengikuti. Seluruh kartu membuka detail |
+| `.kartu-acara .chip`: `white-space: normal`, `overflow-wrap: anywhere` | Chip "Tanggal belum pasti" dan "Perkiraan: ..." | Teks perkiraan bebas bisa panjang, chip boleh pecah baris daripada melebarkan halaman 375px |
+| `.kartu-atas`: flex, gap `0.5rem 0.75rem`, judul `flex: 1 1 auto`, chip `flex: 0 0 auto` | Kartu Share Link | Nama link panjang pecah baris, chip Aktif/Dicabut tetap utuh di kanan |
+| `.baris-pengaturan`: padding vertikal `0.75rem`, baris pertama dan terakhir tanpa padding luar, `h3` `1.125rem` | Baris Pihak, Kategori Vendor, Komponen di dalam `.kartu > .daftar-baris` | Baris rapat di dalam satu kartu, pemisah dari `.daftar-baris` |
+| `.aksi-bagian`: margin atas `0.75rem` | Tombol Tambah pihak, kategori, komponen di bawah daftar | Jarak tombol pembuka sheet dari kartu |
+
 ### Status
 
 | Warna | Status |

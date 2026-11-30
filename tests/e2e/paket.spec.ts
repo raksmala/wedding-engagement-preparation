@@ -57,10 +57,12 @@ async function tambahFotoA(page: Page): Promise<string> {
 }
 
 async function tambahKomponen(page: Page, nama: string, tipe: string, satuan?: string) {
+  await page.getByRole('button', { name: 'Tambah komponen' }).click();
   await page.getByLabel('Nama komponen').fill(nama);
   await page.getByLabel('Tipe').selectOption(tipe);
   if (satuan) await page.getByLabel('Satuan').fill(satuan);
   await page.getByRole('button', { name: 'Simpan komponen' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('heading', { name: nama })).toBeVisible();
 }
 
@@ -179,6 +181,7 @@ test('urutan Komponen bisa digeser dan nama ganda ditolak', async ({ page }) => 
   await page.reload();
   await expect(judul).toHaveText(['Uji Album', 'Uji Durasi']);
 
+  await page.getByRole('button', { name: 'Tambah komponen' }).click();
   await page.getByLabel('Nama komponen').fill('Uji Durasi');
   await page.getByRole('button', { name: 'Simpan komponen' }).click();
   await expect(page.getByText('Komponen dengan nama itu sudah ada di kategori ini.')).toBeVisible();

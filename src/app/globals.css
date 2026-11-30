@@ -1446,3 +1446,79 @@ button.kepala-halaman-aksi:hover {
   margin: 0 0 1rem;
   overflow-wrap: anywhere;
 }
+
+/* Lainnya: Acara, Share Link, Pengaturan, Komponen (rebuild UI) */
+.kartu-atas {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.kartu-atas h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kartu-atas .chip {
+  flex: 0 0 auto;
+}
+
+.kartu-acara .nominal-besar {
+  margin: 0 0 0.25rem;
+}
+
+.kartu-acara .chip {
+  max-width: 100%;
+  margin: 0 0 0.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.kartu-acara h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-acara h2 a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-acara .label-kecil {
+  margin: 0;
+}
+
+.baris-pengaturan {
+  padding: 0.75rem 0;
+}
+
+.baris-pengaturan:first-child {
+  padding-top: 0;
+}
+
+.baris-pengaturan:last-child {
+  padding-bottom: 0;
+}
+
+.baris-pengaturan h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.baris-pengaturan .label-kecil {
+  margin: 0 0 0.5rem;
+}
+
+.aksi-bagian {
+  margin-top: 0.75rem;
+}
