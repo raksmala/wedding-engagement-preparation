@@ -10,11 +10,11 @@ Arah visual dari jawaban Rendy. File ini dibaca sebagai arah desain, lalu `antis
 
 ## Design Read
 
-Dibaca sebagai aplikasi pencatat persiapan pernikahan untuk pasangan yang mengelolanya sendiri, dengan nuansa kartu undangan klasik. Dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+Dibaca sebagai aplikasi pencatat persiapan pernikahan untuk pasangan yang mengelolanya sendiri, dengan nuansa kartu undangan klasik. Dial ENERGY 2 / RHYTHM 2 / MOTION 1 (rebuild UI).
 
 | Dial | Nilai | Artinya di sini |
 |---|---|---|
-| ENERGY | 1 | Tenang. Yang paling menonjol di tiap layar adalah data, bukan hiasan. |
+| ENERGY | 2 | Tenang tapi berlapis. Hierarki dibangun lewat container (kartu), chip status, dan nominal besar, bukan hiasan. |
 | RHYTHM | 2 | Konsisten, dengan beberapa variasi. Dashboard dan Komparasi boleh berbeda komposisi dari halaman daftar biasa. |
 | MOTION | 1 | Hanya hover, fokus, dan transisi singkat saat membuka atau menutup panel. |
 
@@ -31,6 +31,12 @@ Hanya mode terang. Palet dibangun dari warna terang `#f5efef`, dan mode gelap bu
 | `--teks` | `#2b2325` | Teks isi. Netral hangat, tanpa hue baru | 13.49:1 di atas `--bg`, 8.71:1 di atas `--surface` |
 | `--teks-lembut` | `#4a3f41` | Teks sekunder (tanggal, keterangan). Lebih terang dari `--teks` tapi tetap lolos AA di dua latar | 8.89:1 di atas `--bg`, 5.74:1 di atas `--surface` |
 | `--garis` | `#8a7a7d` | Border kartu dan input. Bukan teks | 3.58:1 di atas `--bg` (batas 3:1 untuk batas komponen UI) |
+| `--kartu` | `#fff` | Latar kartu, tampilan kosong, tabel geser, dan chip netral. Nilai sama dengan latar isian form, jadi bukan warna baru | `--teks` di atasnya 15.33:1, `--teks-lembut` 10.10:1 |
+| `--garis-tipis` | `rgb(138 122 125 / 0.35)` | Turunan `--garis` untuk pemisah dekoratif antarbaris di `.daftar-baris`. Bukan batas komponen dan bukan teks | Tidak ada teks |
+| `.chip-primer` | `--primary` / `#fff` | Chip status Terlambat dan Belum bayar | 10.11:1 |
+| `.chip-aksen` | `--accent` / `#fff` | Chip status positif (Booked, Selesai, Lunas, Dibayar, Dipilih) | 5.91:1 |
+| `.chip-netral` | `--kartu` + `1px solid --garis` / `--teks` | Chip status netral (Kandidat, Survei/Nego, Belum lunas, Terjadwal, Aktif) | 15.33:1 |
+| `.chip-lembut` | transparan + `1px dashed --garis` / `--teks-lembut` | Chip status redup (Batal, Tidak dipilih). Garis putus-putus membedakannya dari netral tanpa warna | 10.10:1 di atas `#fff`, 8.89:1 di atas `--bg` |
 | (tanpa token) | `#fff` | Latar isian form (`input`, `select`, `textarea`, kotak link Share Link) dan warna teks di `.tombol-utama`. Putih dipakai supaya kotak isian terbaca sebagai tempat mengetik, beda dari latar halaman `--bg` | `--teks` di atas `#fff` 15.33:1. Teks `#fff` di atas `--primary` 10.11:1. Garis `--garis` di atas `#fff` 4.07:1 |
 | (tanpa token) | `rgb(43 35 37 / 0.5)` | Latar belakang di balik `dialog` (`::backdrop`). Ini `--teks` dengan opasitas 50%, jadi tidak menambah hue baru | Bukan teks. Latar dialog `--bg` di atas backdrop 3.01:1, sehingga tepi dialog tetap terlihat |
 | (literal) | `#80172c`, `#f5efef` | `themeColor` di `src/app/layout.tsx` dan `theme_color`/`background_color` di `public/manifest.webmanifest`. Nilainya sama dengan `--primary` dan `--bg`, ditulis literal karena metadata dan manifest tidak bisa membaca variabel CSS | Tidak ada teks |
@@ -73,7 +79,10 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 
 | Nilai | Dipakai di | Alasan |
 |---|---|---|
-| `4px` | Semua tombol (`.tombol-utama`, `.tombol-sekunder`, `.tombol-bahaya`), `.kartu`, `.kosong`, isian form, `.pesan-galat`, `.pesan-berhasil`, `.dialog`, `.tabel-geser`, `.menu-lainnya`, `.kelompok-terlambat` | Satu radius kecil untuk semua permukaan. Sudut hampir tegak mengikuti kartu undangan klasik, dan satu nilai saja membuat tampilan konsisten (RHYTHM 2) |
+| `12px` | `.kartu`, `.kosong`, `.tabel-geser`, `.dialog` (sheet) | Permukaan besar yang menampung isi dibuat lebih lunak supaya terbaca sebagai container |
+| `8px` | Tombol (`.tombol-utama`, `.tombol-sekunder`, `.tombol-bahaya`), isian form, tab | Kontrol interaktif satu keluarga bentuk, lebih kecil dari container supaya hierarki terbaca |
+| `999px` | Hanya `.chip` | Bentuk pil membedakan chip (status dan filter) dari tombol |
+| `4px` | `.pesan-galat`, `.pesan-berhasil`, `.menu-lainnya`, `.kelompok-terlambat` | Belum diubah di Task 1, mengikuti nilai lama sampai task tampilannya dikerjakan |
 
 ### Garis dan bingkai
 
@@ -90,7 +99,9 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 
 ### Bayangan
 
-Tidak ada `box-shadow` di aplikasi. Kartu dan panel dipisah dengan garis, bukan bayangan, sesuai ENERGY 1 dan nuansa kertas undangan yang datar. Satu-satunya lapisan gelap adalah `::backdrop` dialog di atas.
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `0 -2px 12px rgb(43 35 37 / 0.12)` | `.navigasi-bawah` dan `.dialog` (sheet) | Dua elemen ini melayang di atas isi, jadi butuh jarak visual. Bayangan mengarah ke atas karena keduanya menempel di bawah layar. Elemen lain datar |
 
 ### Jarak
 
@@ -148,16 +159,29 @@ Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item
 | Sel `min-width: 11rem`, kolom label `6.5rem` menempel (`position: sticky`) | Tabel Komparasi di dalam `.tabel-geser` (`overflow-x: auto`) | Hanya tabel yang bisa digeser, halaman tidak ikut melebar, dan nama Komponen tetap terlihat |
 | `z-index: 10` dan `1` | Navigasi bawah dan kolom label yang menempel | Hanya dua lapisan |
 
+### Ikon
+
+Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fill`). Alasan: punya ikon toko, dompet, dan daftar centang yang langsung terbaca untuk pekerjaan di aplikasi ini; bentuknya bulat lembut, cocok dengan nuansa hangat. Dipakai hanya di navigasi dan aksi utama. Ikon yang ditemani label teks diberi `aria-hidden`, tombol yang hanya berisi ikon wajib punya `aria-label`.
+
+### Kartu dan tipografi tambahan
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.nominal-besar`: Source Sans 3, 700, `1.5rem`, tabular-nums | Nominal Rupiah yang jadi titik baca utama kartu | Angka adalah isi terpenting, jadi dibuat paling menonjol tanpa warna baru |
+| `.label-kecil`: `0.875rem`, `--teks-lembut` | Keterangan di bawah atau di samping nominal dan judul | Hierarki kedua setelah nominal |
+| `.daftar-baris`: pemisah `1px --garis-tipis` | Baris di dalam satu kartu | Baris dipisah tanpa menggandakan bingkai kartu |
+| `.chip`: `0.875rem`, 600, padding `0.125rem 0.625rem` | Status di `StatusLabel` dan `StatusPaketLabel` | Pil kecil yang tetap memuat label teks, jadi status tidak hanya dibedakan warna |
+
 ### Status
 
 | Warna | Status |
 |---|---|
-| `--accent` (`.status-aksen`) | Booked, Selesai, Lunas, Dibayar, Paket Dipilih, Share Link Aktif |
-| `--primary` (`.status-primer`) | Terlambat, Belum bayar |
-| `--teks-lembut` (`.status-lembut`) | Batal, Paket Tidak dipilih, Share Link Dicabut, Diarsipkan |
-| `--teks` (`.status-teks`) | Kandidat, Survei/Nego, Belum lunas, Terjadwal, Paket Aktif, Tugas Belum selesai |
+| `.chip-aksen` | Booked, Selesai, Lunas, Dibayar, Paket Dipilih, Share Link Aktif |
+| `.chip-primer` | Terlambat, Belum bayar |
+| `.chip-lembut` | Batal, Paket Tidak dipilih, Share Link Dicabut, Diarsipkan |
+| `.chip-netral` | Kandidat, Survei/Nego, Belum lunas, Terjadwal, Paket Aktif, Tugas Belum selesai |
 
-Di kolom Paket Terpilih pada tabel Komparasi (latar `--surface`), semua teks termasuk status dan link memakai `--teks`, karena `--accent` di atas `--surface` hanya 3.36:1.
+Chip memakai warna sendiri, termasuk di kolom Paket Terpilih (chip netral tetap putih di atas `--surface`, teks `--teks` 15.33:1). Label status lama (`.status-label`) masih dipakai di beberapa halaman sampai task-nya dikerjakan. Di kolom Paket Terpilih pada tabel Komparasi (latar `--surface`), semua teks termasuk status dan link memakai `--teks`, karena `--accent` di atas `--surface` hanya 3.36:1.
 
 ## Hasil cek kontras
 
@@ -176,6 +200,8 @@ Dihitung dengan rumus luminans relatif WCAG 2.x (script node kecil, 24 November 
 | `--teks` | `#fff` | 15.33:1 | Lolos | Isian form |
 | `--teks-lembut` | `#fff` | 10.10:1 | Lolos | Placeholder isian (`::placeholder`, `opacity: 1`) |
 | `--primary` | `#fff` | 10.11:1 | Lolos | Belum dipakai |
+| `#fff` | `--accent` | 5.91:1 | Lolos | Teks `.chip-aksen` |
+| `--teks-lembut` | `#fff` | 10.10:1 | Lolos | `.chip-lembut` di atas kartu putih |
 | `#fff` | `--primary` | 10.11:1 | Lolos | Teks `.tombol-utama` |
 | `#fff` 70% | `--primary` 70% di atas `--bg` | 4.88:1 | Lolos | `.tombol-utama:disabled` |
 | `--primary` 70% | `--bg` | 4.46:1 | Di bawah 4.5:1 | `.tombol-bahaya:disabled`. Kontrol nonaktif dikecualikan WCAG 1.4.3 |
