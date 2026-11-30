@@ -1,194 +1,8 @@
 # Delivery Gate Rebuild UI Tahap 5
 
-**Status: LULUS dengan catatan.** Gate lulus (42 test, termasuk click-through keyboard baru). 
-> wedding-engagement-preparation@0.1.0 test:e2e
-> playwright test
+**Status: LULUS dengan catatan.** Gate lulus (42 test, termasuk click-through keyboard baru). `npm run test:e2e` menyisakan 4 FAIL lingkungan yang sudah dikenal (data asli di DB dev) dan 8 test flaky yang lolos di retry. Tahap 5 adalah Task 14 (Delivery Gate akhir), dijalankan pada 30 November 2026. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1 (`DESIGN.md`, bagian Design Read).
 
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/acara.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/dashboard.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/komparasi.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/login.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/paket.spec.ts:5:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/pembayaran.spec.ts:5:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/pengaturan.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/share.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/sheet.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/shell.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/tugas.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/uang.spec.ts:4:16)
-Error: require() of ES Module /Applications/XAMPP/xamppdata/wedding-engagement-preparation/node_modules/vite/dist/node/index.js from /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts not supported.
-Instead change the require of index.js in /Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts to a dynamic import() which is available in all CommonJS modules.
-
-   at ../db/helpers.ts:14
-
-  12 | }
-  13 | if (!env.SUPABASE_DEV_PROJECT_REF || !URL.includes(env.SUPABASE_DEV_PROJECT_REF)) {
-> 14 |   throw new Error('Test db hanya boleh berjalan terhadap project dev');
-     |             ^
-  15 | }
-  16 |
-  17 | const opsi = { auth: { persistSession: false, autoRefreshToken: false } };
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/db/helpers.ts:14:13)
-    at Object.<anonymous> (/Applications/XAMPP/xamppdata/wedding-engagement-preparation/tests/e2e/vendor.spec.ts:4:16)
-Error: No tests found menyisakan 4 FAIL lingkungan yang sudah dikenal (data asli di DB dev) dan 8 test flaky yang lolos di retry. Tahap 5 adalah Task 14 (Delivery Gate akhir), dijalankan pada 30 November 2026. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1 (`DESIGN.md`, bagian Design Read).
-
-Isi tahap ini: sapuan penuh lima suite, click-through keyboard 375px dan 1280px untuk semua rute gate (`tests/gate/klik.spec.ts`), audit nilai visual `src/app/globals.css` terhadap `DESIGN.md`, dan dua perbaikan yang ditemukan click-through. **Uji coba Dinar (Step 4) belum dijalankan**, lihat bagian 8.
+Isi tahap ini: sapuan penuh lima suite, click-through keyboard 375px dan 1280px untuk semua rute gate (`tests/gate/klik.spec.ts`), audit nilai visual `src/app/globals.css` terhadap `DESIGN.md`, dan dua perbaikan yang ditemukan click-through. **Uji coba Dinar (Step 4) belum dijalankan**, lihat bagian 9.
 
 ## 1. Perintah dan hasil
 
@@ -216,10 +30,10 @@ Skrip: `tests/gate/klik.spec.ts`, dijalankan lewat `npx playwright test -c playw
 
 Cara kerja, hanya Tab, Enter, dan Escape:
 
-1. Tab melewati setiap elemen halaman. Dicatat elemen yang menerima fokus dan apakah cincin fokus terlihat (outline minimal 2px atau box-shadow).
+1. Tab melewati setiap elemen halaman. Dicatat elemen yang menerima fokus dan apakah cincin fokus terlihat. Ukurannya persis `:focus-visible` di `globals.css`: `outline` solid, minimal 2px, warna `rgb(128, 23, 44)` (`--primary`). Box-shadow tidak diterima sebagai pengganti.
 2. Setiap tombol atau `summary` yang bukan submit dan bukan aksi data dibuka dengan Enter di halaman segar. Kalau sheet terbuka: fokus harus masuk ke sheet, 6 kali Tab tidak boleh keluar ke isi halaman di balik sheet, Escape harus menutup, dan fokus harus kembali ke pembuka. Kalau yang terbuka form inline: fokus harus pindah ke dalamnya dan Batal harus mengembalikan fokus ke pembuka.
 
-**Non-mutating.** Tidak ada form yang dikirim, tidak ada Simpan, tidak ada konfirmasi hapus. Tombol dengan nama `hapus|simpan|keluar|cabut|selesai|buka lagi|batalkan|salin|kirim|unggah|google|masuk|pilih paket|logout|arsip|aktifkan|naik|turun` tidak pernah ditekan Enter-nya. Sebagai lapis kedua, `context.route` membatalkan semua request tulis (selain GET, HEAD, OPTIONS) ke localhost dan ke `/rest/v1` dan `/storage/v1` Supabase, dan dialog `confirm` selalu ditolak. Lari pertama, sebelum daftar larangan ditambah "arsip|naik|turun", menekan Enter pada tombol Arsipkan, Naik, dan Turun di Pengaturan. Request-nya dibatalkan penjaga (muncul `Failed to fetch`), dan pemeriksaan DB sesudahnya menunjukkan semua Pihak dan Kategori Vendor tetap `arsip = false` dengan urutan semula. Tidak ada data asli yang berubah.
+**Non-mutating.** Tidak ada form yang dikirim, tidak ada Simpan, tidak ada konfirmasi hapus. Tombol dengan nama `hapus|simpan|keluar|cabut|selesai|buka lagi|batalkan|salin|kirim|unggah|google|masuk|pilih paket|logout|arsip|aktifkan|naik|turun` tidak pernah ditekan Enter-nya. Sebagai lapis kedua, `context.route` membatalkan semua request selain GET, HEAD, OPTIONS di semua host. Daftar izinnya (`IZIN_TULIS`) sengaja kosong. Sebelum penyisiran, uji mandiri menembakkan POST ke localhost dan ke host Supabase palsu dan menegaskan keduanya diblokir dan terhitung. Dialog `confirm` selalu ditolak. Lari pertama, sebelum daftar larangan ditambah "arsip|naik|turun", menekan Enter pada tombol Arsipkan, Naik, dan Turun di Pengaturan. Request-nya dibatalkan penjaga (muncul `Failed to fetch`), dan pemeriksaan DB sesudahnya menunjukkan semua Pihak dan Kategori Vendor tetap `arsip = false` dengan urutan semula. Tidak ada data asli yang berubah.
 
 ### Ringkasan
 
@@ -232,7 +46,7 @@ Cara kerja, hanya Tab, Enter, dan Escape:
 | Sheet terbuka, semua cek lolos (fokus masuk, terkurung, Escape menutup, fokus kembali) | 113 dari 113 | 113 dari 113 |
 | Form inline: Enter memindah fokus ke dalamnya, Batal mengembalikan fokus | 6 dari 6 | 6 dari 6 |
 | `details`/`summary` terbuka dengan Enter, fokus tetap di `summary` | 19 dari 19 | 19 dari 19 |
-| Console error | 0 | 0 |
+| Console error dan HTTP 5xx atau 4xx dari origin app | 0 | 0 |
 
 Semua 1.557 berhenti Tab memakai cincin yang sama: `outline 2px rgb(128, 23, 44)` (`--primary`, `:focus-visible` global di `globals.css`).
 
@@ -292,7 +106,7 @@ Pembuka yang tidak ditekan Enter (aksi data, tercatat di daftar larangan di atas
 | 1 | Di tab Kontrak, "Ubah harga per acara" dan "Ubah data kontrak" mengganti tombolnya dengan form inline. Tombol yang fokus hilang, jadi fokus keyboard jatuh ke body (12 kasus, 2 tombol x 3 rute x 2 viewport). Pembaca keyboard dan layar kehilangan posisi. | **Diperbaiki** di `282fc7f`: fokus pindah ke isian pertama, dan kembali ke tombol pembuka saat form ditutup. Dibuktikan ulang oleh `klik.spec.ts` (Enter memindah fokus ke dalam form, Batal mengembalikan fokus), 0 temuan |
 | 2 | Di `/uang`, chip jenis (DP, Termin, Pelunasan) kosong dan `aria-label` tombol berbunyi "Tandai dibayar: undefined Nama Vendor Rp ...". Penyebab: `LABEL_JENIS` diimpor dari file `'use client'` ke Server Component, sehingga bernilai `undefined`. Terlihat di tangkapan layar gate dan di daftar nama tombol `klik.json`. Gate lama tidak menangkapnya karena tombol tetap punya nama. | **Diperbaiki** di `4d1f046`: konstanta dipindah ke `src/lib/jenisPembayaran.ts`. Test merah sebelum perbaikan dan hijau sesudahnya (`uang.spec.ts` "Terjadwal diurut ...", sekarang memeriksa chip "Termin" dan nama tombol). Lari akhir: 0 nama tombol memuat "undefined" |
 
-Tidak ada temuan lain: nol berhenti Tab tanpa cincin, nol sheet yang gagal, nol console error di 84 pemuatan halaman.
+Tidak ada temuan lain: nol berhenti Tab tanpa cincin, nol sheet yang gagal, nol console error dan nol respons HTTP gagal di 84 pemuatan halaman. Respons dicatat dengan URL-nya: 5xx dari host mana pun dan 4xx dari origin app gagal, kecuali dokumen 404 yang disengaja (`/halaman-yang-tidak-ada` dan id nol).
 
 ### Catatan lain
 
@@ -356,7 +170,7 @@ Tidak ada temuan lain: nol berhenti Tab tanpa cincin, nol sheet yang gagal, nol 
 
 | Item | Hasil | Bukti |
 |---|---|---|
-| C-1 Keputusan "default AI" | PASS | Setiap kelas dan nilai di `globals.css` punya baris alasan di `DESIGN.md` (lihat bagian 7) |
+| C-1 Keputusan "default AI" | PASS | Setiap kelas dan nilai di `globals.css` punya baris alasan di `DESIGN.md` (lihat bagian 8) |
 | C-2 Elemen interaktif tanpa fungsi | PASS | Lihat R-26 |
 | C-3 Seksi pengisi templat | PASS | Setiap halaman dibangun dari keputusan pengguna di layar itu (Langkah berikutnya, Terlambat, Tandai dibayar), tanpa hero atau seksi pengisi |
 | C-4 UI rusak di state, breakpoint, atau tanpa mouse | PASS | Gate di dua viewport (42 test), click-through keyboard di dua viewport (bagian 2), state galat dan kosong dites |
@@ -369,7 +183,7 @@ Tidak ada temuan lain: nol berhenti Tab tanpa cincin, nol sheet yang gagal, nol 
 | R-21 Dark mode dipaksa | PASS | Satu tema terang, dicatat di `DESIGN.md` |
 | R-29 Palet melebihi inti | PASS | Empat token inti ditambah netral `--teks`, `--teks-lembut`, `--garis`, `--kartu`, `--garis-tipis`, semuanya di tabel Warna dengan kontras. `globals.css` hanya memuat 8 hex dan 3 `rgb()`, semuanya tercatat |
 | R-30 Klon produk lain | PASS | Tidak ada |
-| R-31 Keputusan visual tanpa alasan | PASS | Audit di bagian 7: semua warna, radius, bayangan, breakpoint, z-index, line-height, dan ukuran di `globals.css` punya baris alasan |
+| R-31 Keputusan visual tanpa alasan | PASS | Audit di bagian 8: semua warna, radius, bayangan, breakpoint, z-index, line-height, dan ukuran di `globals.css` punya baris alasan |
 
 ## 7. UI Skill Checklist (antislop-ui)
 
@@ -432,4 +246,5 @@ Temuan menjadi task lanjutan:
 - Empat test e2e merah karena data asli di DB dev (bagian 1). Delapan test flaky karena login lambat di dev server.
 - Step 4 (Dinar) belum dijalankan, jadi tahap 5 belum bisa dinyatakan selesai penuh menurut brief Task 14.
 - Click-through memakai penjaga request tulis. Kalau rute baru ditambah ke `rute()`, skrip ikut menyapunya otomatis. Tombol aksi data baru yang namanya tidak ada di daftar larangan tetap aman karena penjaga membatalkan requestnya, tapi akan muncul sebagai `request tulis dibatalkan penjaga` di `klik.md`.
+- Assertion klik-through: setiap pembuka harus membuka sheet kecuali daftar eksplisit (`summary` dan dua tombol form inline di tab Kontrak), dan 12 jenis sheet wajib terbuka sedikitnya sekali per viewport (lantai dari data `seed()`, bukan isi DB dev). Test akhir gagal kalau penyisiran belum berjalan (`--grep` sendirian tidak lolos kosong).
 - Waktu satu lari gate sekarang sekitar 22 menit, dua kali lipat sebelumnya, karena `klik.spec.ts` memuat ulang halaman per pembuka.
