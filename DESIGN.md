@@ -83,7 +83,9 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 | `12px` | `.kartu`, `.kosong`, `.tabel-geser`, `.dialog` (sheet), `.kotak-ringkasan`, `.kelompok-terlambat` | Permukaan besar yang menampung isi dibuat lebih lunak supaya terbaca sebagai container |
 | `8px` | Tombol (`.tombol-utama`, `.tombol-sekunder`, `.tombol-bahaya`), isian form, tab | Kontrol interaktif satu keluarga bentuk, lebih kecil dari container supaya hierarki terbaca |
 | `999px` | Hanya `.chip` | Bentuk pil membedakan chip (status dan filter) dari tombol |
-| `4px` | `.pesan-galat`, `.pesan-berhasil` | Belum diubah di Task 1, mengikuti nilai lama sampai task tampilannya dikerjakan |
+| `4px` | `.pesan-galat`, `.pesan-berhasil` | Pesan satu baris di dalam form, bukan container, jadi lebih rapat dari kartu dan tidak bergaya tombol |
+| `12px 12px 0 0` | `.dialog` (sheet) | Sheet menempel di bawah layar, jadi hanya sudut atasnya yang dibulatkan |
+| `8px 8px 0 0` | `.tab a` | Tab menempel ke garis bawah daftar tab, jadi hanya sudut atasnya yang dibulatkan |
 
 ### Garis dan bingkai
 
@@ -147,6 +149,8 @@ Skala yang dipakai (dalam `rem`, 1rem = 16px): `0.125`, `0.25`, `0.5`, `0.75`, `
 | `0.875rem` | `dt` di `.rincian`, jejak audit, petunjuk unggah, kolom label tabel Komparasi, item navigasi bawah, kotak link Share Link |
 | `0.8125rem` | Item navigasi bawah di layar di bawah 360px, supaya label tidak terpotong |
 
+Line-height: `1.5` untuk teks isi. Judul dan label pendek lebih rapat: `1.15` (`.kepala-halaman h1`), `1.2` (`.kartu h2`, `.kartu h3`, `.nama-paket` Komparasi, `.tautan-navigasi`), `1.3` (legend form, judul kartu ketuk `.agenda-judul`, `.vendor-nama`, `.tugas-judul`, `.kartu-acara h2`), `1.4` (`.chip`). Dua baris judul tidak terlalu renggang, isi tetap longgar untuk dibaca di HP.
+
 Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item navigasi yang aktif. `400` untuk isian form dan item navigasi biasa.
 
 ### Layout
@@ -159,10 +163,12 @@ Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item
 | `padding-bottom: calc(1.25rem + env(safe-area-inset-bottom))` | `.dialog` (sheet) | Tombol terakhir tidak tertutup indikator home iPhone |
 | `animation: sheet-masuk 200ms ease-out` (`translateY(100%)` ke `0`), mati di `prefers-reduced-motion` | `.dialog[open]` (sheet) | Satu-satunya animasi non-hover. Menunjukkan sheet datang dari bawah, selaras MOTION 1. Penutupan tanpa animasi supaya fokus langsung kembali |
 | Grid 5 kolom sama lebar | Navigasi bawah | Empat halaman utama (Beranda, Vendor, Tugas, Uang) ditambah Lainnya |
-| Breakpoint `560px` | Filter Vendor dan pilih kategori menjadi satu baris. Filter Tugas (`.filter-empat`: PIC, Acara, Vendor, Status) menjadi dua kolom, dengan "Terapkan" di baris sendiri rata kiri | Di bawah 560px filter ditumpuk satu kolom supaya tidak ada scroll horizontal. Empat pilihan plus tombol terlalu sempit dalam satu baris 720px |
+| Breakpoint `560px` | Form filter Vendor (`.filter`, tiga isian dan tombol) dan pilih kategori (`.pilih-kategori`) menjadi satu baris | Di bawah 560px isian ditumpuk satu kolom supaya tidak ada scroll horizontal. Tiga isian plus tombol terlalu sempit dalam satu baris di HP. Filter Tugas memakai chip, bukan form, jadi tidak ikut |
+| Breakpoint `400px` | Label teks aksi di `KepalaHalaman` (`.kepala-halaman-aksi-teks`) tampil | Di bawah 400px label hanya terbaca screen reader supaya judul tidak terdesak |
 | Breakpoint `359px` | Ukuran huruf navigasi bawah | Lihat ukuran huruf |
 | Sel `min-width: 11rem`, kolom label `6.5rem` menempel (`position: sticky`) | Tabel Komparasi di dalam `.tabel-geser` (`overflow-x: auto`) | Hanya tabel yang bisa digeser, halaman tidak ikut melebar, dan nama Komponen tetap terlihat |
-| `z-index: 10` dan `1` | Navigasi bawah dan kolom label yang menempel | Hanya dua lapisan |
+| `z-index: 10`, `5`, dan `1` | Navigasi bawah (10), `.bar-simpan` (5, tetap di bawah sheet dan di atas isi), serta kolom label Komparasi dan tombol di kartu ketuk (1) | Tiga lapisan, urutannya mengikuti seberapa dekat elemen dengan jempol |
+| `details > summary::after`: kotak `0.5rem` dengan garis `2px --primary`, diputar `45deg` (terbuka `-135deg`), `transition: transform 0.15s`, mati di `prefers-reduced-motion` | Penanda buka tutup di `summary` | Panah kecil menunjukkan bagian bisa dibuka tanpa ikon baru. Transisi pendek ini termasuk dalam batas MOTION 1 (hover dan fokus) |
 
 ### Ikon
 
@@ -201,7 +207,7 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 
 | Nilai | Dipakai di | Alasan |
 |---|---|---|
-| Kepala halaman: `h1` `2rem`, garis ganda `1px --primary` | `KepalaHalaman` | Motif identitas sama dengan `JudulHalaman`, jadi ganti komponen tidak mengubah tampilan |
+| Kepala halaman: `h1` `2rem`, garis ganda `1px --primary` | `KepalaHalaman` | Motif identitas garis ganda tetap sama seperti judul halaman versi lama (komponen `JudulHalaman` sudah dihapus), jadi tampilan judul tidak berubah |
 | Kotak link kembali dan aksi minimal `44x44px` | `KepalaHalaman` | Tap target minimal. Label aksi (`.sr-saja`) disembunyikan secara visual di bawah 400px supaya judul tidak terdesak, tetap terbaca screen reader |
 | Garis bawah tab aktif `3px --primary` | `Tab` | Penanda aktif tidak hanya warna: ada latar `--kartu`, teks tebal, dan garis |
 | Chip filter tinggi `44px`, aktif tebal dan bergaris bawah | `ChipFilter` | Tap target 44px. Aktif tetap terbaca tanpa warna |
