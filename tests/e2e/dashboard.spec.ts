@@ -261,7 +261,7 @@ test('mengetuk area kartu membuka tujuannya, tombol di dalam kartu tidak', async
 
   const tugas = terlambat.getByRole('listitem').filter({ hasText: 'Uji Kartu Terlambat' });
   const kotakTugas = (await tugas.boundingBox())!;
-  // Pojok kanan bawah kartu kosong: di bawah tombol tidak ada, jadi ketuk tepi atas kiri di luar teks.
+  // Pojok kanan atas kartu: area kosong di luar teks dan tombol.
   await tugas.click({ position: { x: kotakTugas.width - 6, y: 6 } });
   await expect(page).toHaveURL(/\/tugas$/);
 
@@ -306,9 +306,25 @@ test('nama vendor 60 karakter tanpa spasi dengan nominal Rp 125.000.000 pecah ba
     const kartu = item(page, nama);
     await expect(kartu).toContainText('Rp 125.000.000');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    const kotakKartu = (await kartu.boundingBox())!;
-    const kotakJudul = (await kartu.getByRole('link').first().boundingBox())!;
-    expect(kotakJudul.x + kotakJudul.width).toBeLessThanOrEqual(kotakKartu.x + kotakKartu.width);
+    // Setiap anak teks kartu (baris chip dan tanggal, judul, nominal, label, tombol) harus di dalam kotak kartu.
+    const anak = await kartu.evaluate((el) => {
+      const kotak = el.getBoundingClientRect();
+      return [...el.children]
+        .filter((c) => !(c instanceof HTMLDialogElement))
+        .flatMap((c) => [c, ...c.querySelectorAll('*')])
+        .map((c) => {
+          const r = c.getBoundingClientRect();
+          return { tag: c.tagName, teks: (c.textContent ?? '').slice(0, 20), kiri: r.left - kotak.left, kanan: kotak.right - r.right, lebar: r.width };
+        })
+        .filter((r) => r.lebar > 0);
+    });
+    expect(anak.length).toBeGreaterThan(5);
+    for (const a of anak) {
+      expect(a.kiri, `${a.tag} ${a.teks}`).toBeGreaterThanOrEqual(-1);
+      expect(a.kanan, `${a.tag} ${a.teks}`).toBeGreaterThanOrEqual(-1);
+    }
+    await expect(kartu.locator('.nominal-besar')).toContainText('Rp 125.000.000');
+    await expect(kartu.locator('.label-kecil', { hasText: 'Vendor' })).toBeVisible();
   } finally {
     await hapusVendorNama(nama);
   }
