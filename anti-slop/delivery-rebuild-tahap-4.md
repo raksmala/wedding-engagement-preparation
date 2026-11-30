@@ -23,6 +23,7 @@ Satu lagi, `acara.spec.ts:51` ("mengubah tanggal dan lokasi, lalu perkiraan"), g
 ## 2. Bukti TDD dan perubahan test
 
 - Task 11: `tests/e2e/tugas.spec.ts` ditulis ulang lebih dulu. Dijalankan terhadap kode lama (`git stash` pada `src`): 10 gagal, 2 lolos. Setelah implementasi: 12 lolos.
+- Putaran perbaikan 1: coret judul selesai (selector `.kartu-tugas.tugas-selesai`), galat hapus ditampilkan di dalam sheet Ubah tugas, indikator "Menyaring vendor {nama}" dengan link "Hapus filter vendor" saat `?vendor=` aktif (diuji di `tugas.spec` "param vendor menyaring tugas ..."). Tugas.spec 12/12 dan gate 39/39 dijalankan ulang setelah perbaikan.
 - Test baru Task 11: "chip tidak saling menghapus dan Semua hanya menghapus key barisnya" (Review Focus 5), "param tidak dikenal jatuh ke bawaan tanpa error" (Review Focus 4, termasuk `status=toString`), "sheet Tambah tugas: fokus masuk, Escape kembali ke tombol, Simpan menutup sheet" (Review Focus 3), "ketuk kartu membuka sheet Ubah tugas, simpan menutup dan fokus kembali ke kartu", "hapus tugas dari sheet Ubah memakai dialog konfirmasi", "375px: judul 60 karakter tanpa spasi pecah di kartu dan tombol Tambah tugas 44px".
 - Perubahan test karena perilaku berubah: form pencarian "Filter tugas" diganti chip. Link Vendor dan Acara di kartu menjadi teks di baris `.label-kecil` (kartu seluruhnya membuka sheet). Filter Vendor tidak punya baris chip, hanya param URL `vendor` yang tetap bekerja dan bertahan saat chip lain dipilih. Gate `interaksi.spec.ts` kini membuka Ubah tugas lewat judul kartu dan menghapus lewat tombol "Hapus tugas" di sheet.
 - Task 10: `tests/unit/uang.test.ts` dan `tests/e2e/uang.spec.ts` (ringkasan sama dengan DB, urutan Terjadwal dan Dibayar, sheet Tandai dibayar dengan fokus, navigasi Uang aktif, 375px).
@@ -64,7 +65,7 @@ Satu lagi, `acara.spec.ts:51` ("mengubah tanggal dan lokasi, lalu perkiraan"), g
 | R-10 Glassmorphism | PASS | Tidak ada |
 | R-12 Bayangan besar | PASS | Bayangan tetap hanya `.navigasi-bawah` dan `.dialog` (sheet) |
 | R-13 Glow | PASS | Tidak ada |
-| R-14 Kartu seragam tanpa hierarki | PASS | Kartu Tugas: judul 1.125rem tebal di atas baris `.label-kecil`, chip Terlambat menandai yang mendesak, judul selesai dicoret |
+| R-14 Kartu seragam tanpa hierarki | PASS | Kartu Tugas: judul 1.125rem tebal di atas baris `.label-kecil`, chip Terlambat menandai yang mendesak, judul selesai dicoret (dites: `tugas.spec` "tugas tanpa jatuh tempo, selesai lewat tombol centang ..." memeriksa `text-decoration-line: line-through`) |
 | R-19 Animasi | PASS | Tidak ada animasi baru. Sheet memakai animasi 200ms yang sudah tercatat |
 | R-22 Ilustrasi generik | PASS | Tidak ada |
 
@@ -103,6 +104,6 @@ Satu lagi, `acara.spec.ts:51` ("mengubah tanggal dan lokasi, lalu perkiraan"), g
 
 - Empat test e2e merah karena data asli di DB dev (bagian 1). `acara.spec.ts:51` gagal karena timeout login di lingkungan yang lambat, bukan karena kode, dan lolos di lari terpisah.
 - `KepalaHalaman` punya prop `aksiKustom` untuk aksi yang membuka sheet. Tombol Tambah tugas memakainya. Task 12 memakai slot yang sama untuk "Buat link".
-- Filter Vendor di Tugas tidak lagi punya kontrol di layar. Param `vendor` di URL tetap berlaku (dan divalidasi UUID), karena tautan dalam gate memakainya, tetapi hanya "Hapus filter" di tampilan kosong yang membersihkannya.
+- Filter Vendor di Tugas tidak punya baris chip. Param `vendor` di URL tetap berlaku (divalidasi UUID) dan, saat aktif, ditampilkan sebagai "Menyaring vendor {nama}" dengan link "Hapus filter vendor" yang mempertahankan filter lain.
 - Link Vendor dan Acara di kartu Tugas hilang. Tombol Hapus pindah dari kartu ke sheet Ubah tugas, dengan dialog konfirmasi yang sama.
 - Dev server mengompilasi rute saat pertama diakses, jadi test pertama yang menyentuh `/api/dev-login` kadang melewati 30 detik di mesin ini.

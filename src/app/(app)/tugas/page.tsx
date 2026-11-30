@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ChipFilter } from '@/components/ChipFilter';
 import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
@@ -118,6 +119,15 @@ export default async function TugasPage({
           ...acara.data.map((a) => ({ href: href('acara', a.id), label: a.nama, aktif: acaraId === a.id })),
         ]}
       />
+
+      {vendorId && (
+        <p className="filter-vendor-aktif">
+          <span>Menyaring vendor {vendor.data.find((v) => v.id === vendorId)?.nama ?? 'tidak dikenal'}</span>
+          <Link href={href('vendor', null)} className="tautan-aksi">
+            Hapus filter vendor
+          </Link>
+        </p>
+      )}
 
       <DaftarTugas
         baris={baris}

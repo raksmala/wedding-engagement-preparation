@@ -1426,7 +1426,7 @@ button.kepala-halaman-aksi:hover {
   inset: 0;
 }
 
-.kartu-tugas .tugas-selesai .tombol-judul {
+.kartu-tugas.tugas-selesai .tombol-judul {
   text-decoration: line-through;
 }
 
@@ -1436,4 +1436,13 @@ button.kepala-halaman-aksi:hover {
 
 .kartu-tugas .chip {
   margin: 0 0 0.25rem;
+}
+
+.filter-vendor-aktif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
 }

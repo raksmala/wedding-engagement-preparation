@@ -211,6 +211,7 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 |---|---|---|
 | `.kartu-tugas`: flex, tombol centang `44x44px` di kiri (`CheckCircle` 28px, `--primary`, `fill` kalau selesai), isi `min-width: 0` | Kartu Tugas | Tap target 44px untuk aksi yang paling sering dipakai. Isi boleh menyusut supaya judul panjang pecah di dalam kartu |
 | `.tombol-judul`: tombol tanpa bingkai, `1.125rem` 700, `min-height: 44px`, `::after` seluas kartu, judul selesai dicoret | Kartu Tugas | Sama dengan judul kartu Vendor, tapi tombol karena mengetuk membuka sheet, bukan pindah halaman |
+| `.filter-vendor-aktif`: baris teks dengan link `.tautan-aksi` (44px), tanpa latar | Atas daftar Tugas saat `?vendor=` aktif | Filter vendor tidak punya baris chip, jadi harus terlihat dan bisa dihapus tanpa mengubah filter lain |
 | `button.kepala-halaman-aksi`: tanpa bingkai, teks `--primary`, sama 44x44px dengan varian link | `KepalaHalaman` (prop `aksiKustom`) | Aksi di kepala halaman yang membuka sheet tidak boleh berupa link, tapi tampilannya harus sama dengan varian link |
 
 ### Form halaman penuh (Vendor dan Paket)

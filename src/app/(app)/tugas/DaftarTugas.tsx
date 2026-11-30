@@ -54,12 +54,16 @@ export function DaftarTugas({
   const [ubahId, setUbahId] = useState<string | null>(null);
   const [hapus, setHapus] = useState<BarisTugas>();
   const [galat, setGalat] = useState<string>();
+  const [galatHapus, setGalatHapus] = useState<string>();
   const [memproses, mulai] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
   const tombolBatal = useRef<HTMLButtonElement>(null);
   const isi = useRef<HTMLDivElement>(null);
   const fokusKeIsiNanti = useRef(false);
-  const tutup = useCallback(() => setUbahId(null), []);
+  const tutup = useCallback(() => {
+    setGalatHapus(undefined);
+    setUbahId(null);
+  }, []);
   const pilihan = { editor, vendor, acara, picAwal };
   const diubah = baris.find((b) => b.id === ubahId);
 
@@ -68,7 +72,7 @@ export function DaftarTugas({
   useEffect(() => {
     if (ubahId === null && fokusKeIsiNanti.current) {
       fokusKeIsiNanti.current = false;
-      isi.current?.focus();
+      isi.current?.focus({ preventScroll: true });
     }
   }, [ubahId]);
 
@@ -77,7 +81,7 @@ export function DaftarTugas({
     mulai(async () => {
       const hasil = await aksi();
       setGalat(hasil.error);
-      if (!hasil.error) isi.current?.focus();
+      if (!hasil.error) isi.current?.focus({ preventScroll: true });
     });
   }
 
@@ -86,7 +90,7 @@ export function DaftarTugas({
     const id = hapus.id;
     mulai(async () => {
       const hasil = await hapusTugas(id);
-      setGalat(hasil.error);
+      setGalatHapus(hasil.error);
       dialog.current?.close();
       setHapus(undefined);
       if (!hasil.error) {
@@ -161,13 +165,18 @@ export function DaftarTugas({
             />
             {diubah.dari_log && <p className="teks-lembut">Follow-up dari log kontak {formatTanggal(diubah.dari_log)}</p>}
             <p className="jejak-audit">{diubah.diubah}</p>
+            {galatHapus && (
+              <p role="alert" className="pesan-galat">
+                {galatHapus}
+              </p>
+            )}
             <div className="baris-tombol">
               <button
                 type="button"
                 className="tombol-bahaya"
                 disabled={memproses}
                 onClick={() => {
-                  setGalat(undefined);
+                  setGalatHapus(undefined);
                   setHapus(diubah);
                   dialog.current?.showModal();
                   tombolBatal.current?.focus();

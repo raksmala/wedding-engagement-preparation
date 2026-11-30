@@ -251,7 +251,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Tutup' }).click();
 
       await page.goto(`/tugas?vendor=${id.gamma}`);
-      await page.getByRole('link', { name: 'Hapus filter' }).click();
+      await page.getByRole('link', { name: 'Hapus filter', exact: true }).click();
       await expect(page).toHaveURL(/\/tugas$/);
     });
 

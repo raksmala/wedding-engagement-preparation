@@ -124,14 +124,20 @@ test('param vendor menyaring tugas dan bertahan saat chip lain dipilih', async (
   await expect(page.getByText('Uji Tugas Vendor B')).toHaveCount(0);
   await expect(page.getByText('Uji Tugas Tanpa Vendor')).toHaveCount(0);
 
+  await expect(page.getByText('Menyaring vendor Uji Foto A')).toBeVisible();
   await chip(page, 'Filter status', 'Semua').click();
   await expect(page).toHaveURL(/status=semua/);
   expect(parameter(page, 'vendor')).toBe(idA);
 
+  await page.getByRole('link', { name: 'Hapus filter vendor' }).click();
+  await expect(page).not.toHaveURL(/vendor=/);
+  expect(parameter(page, 'status')).toBe('semua');
+  await expect(page.getByText('Menyaring vendor')).toHaveCount(0);
+
   // Vendor tanpa tugas yang cocok: tampilan kosong dengan tombol hapus filter.
   await page.goto(`/tugas?vendor=${idB}&status=selesai`);
   await expect(page.getByText('Tidak ada tugas yang cocok dengan filter ini.')).toBeVisible();
-  await page.getByRole('link', { name: 'Hapus filter' }).click();
+  await page.getByRole('link', { name: 'Hapus filter', exact: true }).click();
   await expect(page).toHaveURL(/\/tugas$/);
   await expect(page.getByText('Uji Tugas Vendor B')).toBeVisible();
 });
@@ -277,6 +283,7 @@ test('tugas tanpa jatuh tempo, selesai lewat tombol centang, lalu dibuka lagi', 
 
   await chip(page, 'Filter status', 'Selesai').click();
   await expect(kartu(page, 'Uji Beli map dokumen')).toBeVisible();
+  await expect(tombolJudul(page, 'Uji Beli map dokumen')).toHaveCSS('text-decoration-line', 'line-through');
   await page.getByRole('button', { name: 'Buka lagi: Uji Beli map dokumen' }).click();
   await expect(page.getByText('Uji Beli map dokumen')).toHaveCount(0);
 
