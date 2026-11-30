@@ -1,0 +1,270 @@
+// Delivery Gate (R-35): click-through hanya dengan keyboard di 375px dan 1280px untuk setiap rute gate.
+// Per halaman: Tab melewati semua elemen dan mencatat elemen yang menerima fokus beserta cincin fokusnya.
+// Lalu setiap tombol pembuka (bukan submit, bukan aksi yang mengubah data) ditekan Enter di halaman segar:
+// fokus harus masuk ke sheet, Escape harus menutup, dan fokus harus kembali ke pembukanya.
+// NON-MUTATING: tidak ada form dikirim, tidak ada konfirmasi hapus, dan semua request tulis ke app
+// atau Supabase (selain GET/HEAD) dibatalkan oleh route guard. Data asli di DB dev tidak tersentuh.
+// Hasil ditulis ke test-results/klik.json dan test-results/klik.md.
+import fs from 'node:fs';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { EMAIL, bersihkanGate, rute, seed } from './data';
+import { masukSebagaiEditor } from '../e2e/helpers';
+
+const VIEWPORT = {
+  '375px': { width: 375, height: 812 },
+  '1280px': { width: 1280, height: 800 },
+} as const;
+type NamaViewport = keyof typeof VIEWPORT;
+
+// Tombol yang tidak pernah ditekan Enter-nya: aksi langsung yang menulis data atau meninggalkan app.
+const DILARANG = /hapus|simpan|keluar|cabut|selesai|buka lagi|batalkan|salin|kirim|unggah|google|masuk|pilih paket|logout|arsip|aktifkan|naik|turun/i;
+
+type Henti = { urutan: number; elemen: string; cincin: boolean; gaya: string };
+type Lembar = {
+  pembuka: string;
+  dibuka: boolean;
+  fokusMasuk: string | null;
+  fokusTerjebak: boolean | null;
+  escapeMenutup: boolean | null;
+  fokusKembali: boolean | null;
+  efekLain?: string;
+};
+type HasilHalaman = {
+  path: string;
+  viewport: NamaViewport;
+  judul: string;
+  henti: Henti[];
+  lembar: Lembar[];
+  galat: string[];
+};
+const hasil: HasilHalaman[] = [];
+let tulisDiblokir = 0;
+
+// Request tulis ke app dan Supabase dibatalkan, jadi tidak mungkin ada data yang berubah.
+async function pasangPenjaga(context: BrowserContext) {
+  await context.route('**/*', (r) => {
+    const req = r.request();
+    const m = req.method();
+    if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return r.continue();
+    const u = new URL(req.url());
+    const tulis = u.hostname === 'localhost' || /\/(rest|storage)\/v1\//.test(u.pathname);
+    if (tulis) {
+      tulisDiblokir++;
+      return r.abort('blockedbyclient');
+    }
+    return r.continue();
+  });
+}
+
+const labelEl = `(el) => {
+  const t = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('name') || el.getAttribute('value') || '').trim().replace(/\\s+/g, ' ');
+  return el.tagName.toLowerCase() + (el.getAttribute('type') ? '[' + el.getAttribute('type') + ']' : '') + ' "' + t.slice(0, 50) + '"';
+}`;
+
+async function fokusSaatIni(page: Page) {
+  return page.evaluate(`(() => {
+    const el = document.activeElement;
+    if (!el || el === document.body) return null;
+    if (el.tagName === 'NEXTJS-PORTAL') return { portal: true };
+    const label = (${labelEl})(el);
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const garis = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && s.outlineColor !== 'rgba(0, 0, 0, 0)';
+    return {
+      label,
+      kunci: label + '|' + Math.round(r.top + window.scrollY) + '|' + Math.round(r.left),
+      cincin: garis || s.boxShadow !== 'none',
+      gaya: garis ? 'outline ' + s.outlineWidth + ' ' + s.outlineColor : s.boxShadow !== 'none' ? 'box-shadow' : 'tidak ada',
+      tag: el.tagName.toLowerCase(),
+      tipe: el.getAttribute('type') || '',
+      dalamDialog: !!el.closest('dialog'),
+    };
+  })()`) as Promise<null | {
+    portal?: boolean;
+    label: string;
+    kunci: string;
+    cincin: boolean;
+    gaya: string;
+    tag: string;
+    tipe: string;
+    dalamDialog: boolean;
+  }>;
+}
+
+async function bukaSegar(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+}
+
+async function periksaHalaman(page: Page, path: string, viewport: NamaViewport): Promise<HasilHalaman> {
+  const galat: string[] = [];
+  const dengar = (m: import('@playwright/test').ConsoleMessage) => {
+    // Request tulis yang sengaja dibatalkan penjaga bukan temuan.
+    if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT|Failed to load resource/.test(m.text())) galat.push(m.text().slice(0, 200));
+  };
+  page.on('console', dengar);
+  page.on('pageerror', (e) => galat.push(e.message.slice(0, 200)));
+  page.on('dialog', (d) => void d.dismiss());
+
+  await bukaSegar(page, path);
+  const judul = await page.title();
+
+  // Lintasan 1: Tab melewati semua elemen, catat fokus dan cincinnya.
+  const henti: Henti[] = [];
+  const kandidat: { urutan: number; label: string }[] = [];
+  const sudah = new Set<string>();
+  for (let i = 0; i < 120; i++) {
+    await page.keyboard.press('Tab');
+    const f = await fokusSaatIni(page);
+    if (!f || f.portal || sudah.has(f.kunci)) break;
+    sudah.add(f.kunci);
+    henti.push({ urutan: i + 1, elemen: f.label, cincin: f.cincin, gaya: f.gaya });
+    const submit = f.tipe === 'submit';
+    if ((f.tag === 'button' || f.tag === 'summary') && !submit && !f.dalamDialog && !DILARANG.test(f.label)) {
+      kandidat.push({ urutan: i + 1, label: f.label });
+    }
+  }
+
+  // Lintasan 2: tiap pembuka potensial ditekan Enter di halaman segar.
+  const lembar: Lembar[] = [];
+  for (const k of kandidat) {
+    await bukaSegar(page, path);
+    let f = null;
+    for (let i = 0; i < k.urutan; i++) {
+      await page.keyboard.press('Tab');
+      f = await fokusSaatIni(page);
+    }
+    if (!f || f.label !== k.label) {
+      lembar.push({ pembuka: k.label, dibuka: false, fokusMasuk: null, fokusTerjebak: null, escapeMenutup: null, fokusKembali: null, efekLain: `urutan Tab bergeser (dapat ${f?.label ?? 'body'})` });
+      continue;
+    }
+    await page.evaluate(() => document.activeElement?.setAttribute('data-klik-pemicu', '1'));
+    const url0 = page.url();
+    const teks0 = await page.evaluate(() => ({ n: document.body.innerText.length, f: document.querySelectorAll('form').length, d: document.querySelectorAll('details[open]').length }));
+    const blokir0 = tulisDiblokir;
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(450);
+    const terbuka = await page.evaluate(() => !!document.querySelector('dialog[open]'));
+    if (!terbuka) {
+      const teks1 = await page.evaluate(() => ({ n: document.body.innerText.length, f: document.querySelectorAll('form').length, d: document.querySelectorAll('details[open]').length }));
+      const fo = await fokusSaatIni(page);
+      const ubah = teks1.f !== teks0.f ? 'form inline muncul' : teks1.d !== teks0.d ? 'details berubah buka/tutup' : teks1.n !== teks0.n ? 'isi halaman berubah' : 'tidak ada perubahan';
+      const efek =
+        (page.url() !== url0 ? `navigasi ke ${new URL(page.url()).pathname}${new URL(page.url()).search}` : `tanpa sheet, ${ubah}`) +
+        `; fokus sesudah: ${fo ? fo.label : 'body (fokus hilang)'}` +
+        (tulisDiblokir > blokir0 ? '; request tulis dibatalkan penjaga' : '');
+      // Form inline: Batal (type=button, tidak menulis data) harus mengembalikan fokus ke pembuka.
+      if (teks1.f !== teks0.f) {
+        const batal = page.getByRole('button', { name: 'Batal', exact: true });
+        if (await batal.count()) {
+          await batal.first().focus();
+          await page.keyboard.press('Enter');
+          await page.waitForTimeout(300);
+          // Tombol pembuka dipasang ulang saat form menutup, jadi dikenali dari labelnya.
+          const balik = (await fokusSaatIni(page))?.label === k.label;
+          lembar.push({ pembuka: k.label, dibuka: false, fokusMasuk: null, fokusTerjebak: null, escapeMenutup: null, fokusKembali: null, efekLain: `${efek}; Batal menutup form, fokus kembali ke pembuka: ${balik}` });
+          continue;
+        }
+      }
+      lembar.push({ pembuka: k.label, dibuka: false, fokusMasuk: null, fokusTerjebak: null, escapeMenutup: null, fokusKembali: null, efekLain: efek });
+      continue;
+    }
+    const masuk = await fokusSaatIni(page);
+    // Tab beberapa kali: fokus tidak boleh keluar dari sheet (showModal membuat sisa halaman inert).
+    let terjebak = true;
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      const x = await fokusSaatIni(page);
+      // Fokus boleh lepas ke body (UI browser) setelah elemen terakhir sheet, tapi tidak boleh ke isi halaman di balik sheet.
+      if (x && !x.dalamDialog) terjebak = false;
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(450);
+    const tertutup = await page.evaluate(() => !document.querySelector('dialog[open]'));
+    const kembali = await page.evaluate(() => document.activeElement?.getAttribute('data-klik-pemicu') === '1');
+    lembar.push({
+      pembuka: k.label,
+      dibuka: true,
+      fokusMasuk: masuk && masuk.dalamDialog ? masuk.label : null,
+      fokusTerjebak: terjebak,
+      escapeMenutup: tertutup,
+      fokusKembali: kembali,
+    });
+  }
+  page.off('console', dengar);
+  return { path, viewport, judul, henti, lembar, galat };
+}
+
+function tulisMarkdown() {
+  const baris: string[] = ['# Hasil klik keyboard (Tab, Enter, Escape)', ''];
+  for (const h of hasil) {
+    const tanpaCincin = h.henti.filter((x) => !x.cincin);
+    baris.push(`## ${h.viewport} ${h.path}`, `Judul: ${h.judul}. Berhenti Tab: ${h.henti.length}. Tanpa cincin: ${tanpaCincin.length}. Sheet: ${h.lembar.filter((l) => l.dibuka).length} dari ${h.lembar.length} pembuka.`, '');
+    for (const x of h.henti) baris.push(`- Tab ${x.urutan}: ${x.elemen} (cincin: ${x.cincin ? x.gaya : 'TIDAK TERLIHAT'})`);
+    for (const l of h.lembar) {
+      baris.push(
+        l.dibuka
+          ? `- Enter ${l.pembuka}: sheet terbuka, fokus masuk ${l.fokusMasuk ?? 'LUAR SHEET'}, terjebak di sheet ${l.fokusTerjebak}, Escape menutup ${l.escapeMenutup}, fokus kembali ${l.fokusKembali}`
+          : `- Enter ${l.pembuka}: ${l.efekLain}`,
+      );
+    }
+    for (const g of h.galat) baris.push(`- console error: ${g}`);
+    baris.push('');
+  }
+  fs.writeFileSync('test-results/klik.md', baris.join('\n'));
+}
+
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(45 * 60_000);
+
+test.beforeAll(async () => {
+  await seed();
+});
+
+test.afterAll(async () => {
+  fs.mkdirSync('test-results', { recursive: true });
+  fs.writeFileSync('test-results/klik.json', JSON.stringify(hasil, null, 2));
+  tulisMarkdown();
+  if (process.env.GATE_KEEP !== '1') await bersihkanGate();
+});
+
+for (const viewport of Object.keys(VIEWPORT) as NamaViewport[]) {
+  test(`klik keyboard di ${viewport}`, async ({ browser }) => {
+    const masuk = await browser.newContext({ viewport: VIEWPORT[viewport] });
+    const awal = await masuk.newPage();
+    await masukSebagaiEditor(awal, EMAIL);
+    await awal.close();
+    await pasangPenjaga(masuk);
+    const tamu = await browser.newContext({ viewport: VIEWPORT[viewport] });
+    await pasangPenjaga(tamu);
+    for (const r of rute()) {
+      const page = r.publik ? await tamu.newPage() : await masuk.newPage();
+      hasil.push(await periksaHalaman(page, r.path, viewport));
+      await page.close();
+    }
+    await masuk.close();
+    await tamu.close();
+  });
+}
+
+test('keyboard: fokus terlihat dan sheet menjaga fokus di semua rute', () => {
+  const temuan: string[] = [];
+  for (const h of hasil) {
+    for (const x of h.henti) if (!x.cincin) temuan.push(`${h.viewport} ${h.path}: tanpa cincin fokus pada ${x.elemen}`);
+    for (const l of h.lembar) {
+      if (!l.dibuka) {
+        // Form inline yang menggantikan tombolnya tidak boleh membuang fokus keyboard ke body.
+        if (l.efekLain?.includes('fokus kembali ke pembuka: false')) temuan.push(`${h.viewport} ${h.path}: fokus tidak kembali setelah Batal pada ${l.pembuka}`);
+        if (l.efekLain?.includes('form inline muncul') && l.efekLain.includes('fokus hilang')) temuan.push(`${h.viewport} ${h.path}: fokus hilang setelah Enter pada ${l.pembuka}`);
+        continue;
+      }
+      if (!l.fokusMasuk) temuan.push(`${h.viewport} ${h.path}: fokus tidak masuk sheet ${l.pembuka}`);
+      if (!l.fokusTerjebak) temuan.push(`${h.viewport} ${h.path}: fokus keluar dari sheet ${l.pembuka}`);
+      if (!l.escapeMenutup) temuan.push(`${h.viewport} ${h.path}: Escape tidak menutup sheet ${l.pembuka}`);
+      if (!l.fokusKembali) temuan.push(`${h.viewport} ${h.path}: fokus tidak kembali ke ${l.pembuka}`);
+    }
+    for (const g of h.galat) temuan.push(`${h.viewport} ${h.path}: console error ${g}`);
+  }
+  expect(temuan, temuan.join('\n')).toEqual([]);
+});
