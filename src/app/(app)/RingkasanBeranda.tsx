@@ -1,0 +1,19 @@
+import Link from 'next/link';
+import { Rupiah } from '@/components/Rupiah';
+
+export function RingkasanBeranda({ sisaTagihan, tugasBelum }: { sisaTagihan: number; tugasBelum: number }) {
+  return (
+    <div className="ringkasan-beranda">
+      <Link href="/uang" className="kotak-ringkasan">
+        <span className="label-kecil">Sisa tagihan</span>
+        <span className="nominal-besar">
+          <Rupiah nilai={sisaTagihan} />
+        </span>
+      </Link>
+      <Link href="/tugas" className="kotak-ringkasan">
+        <span className="label-kecil">Tugas belum selesai</span>
+        <span className="nominal-besar">{tugasBelum}</span>
+      </Link>
+    </div>
+  );
+}

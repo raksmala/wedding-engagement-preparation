@@ -46,7 +46,9 @@ export function LembarBawah({ judul, terbuka, onTutup, children }: Props) {
     function saatClose() {
       // Event `close` bisa tiba terlambat, setelah sheet dibuka lagi. Abaikan kalau begitu.
       if (el!.open) return;
-      pemicu.current?.focus();
+      // Fokus hanya dikembalikan kalau belum dipindahkan induk (misalnya ke judul kelompok setelah item hilang).
+      const aktif = document.activeElement;
+      if (!aktif || aktif === document.body || el!.contains(aktif)) pemicu.current?.focus();
       pemicu.current = null;
       // Hanya lapor kalau penutupan datang dari luar. Kalau induk sendiri yang menurunkan `terbuka`, jangan panggil lagi.
       if (terbukaRef.current) onTutupRef.current();

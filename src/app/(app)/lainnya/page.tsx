@@ -5,7 +5,7 @@ import { KepalaHalaman } from '@/components/KepalaHalaman';
 // Kontribusi menumpang di sini sampai halaman Uang ada (Task 10).
 const BARIS = [
   { href: '/acara', label: 'Acara', ikon: CalendarBlank, keterangan: 'Tanggal, lokasi, dan catatan tiap acara' },
-  { href: '/kontribusi', label: 'Kontribusi', ikon: HandCoins, keterangan: 'Uang yang dijanjikan dan sudah diterima per pihak' },
+  { href: '/kontribusi', label: 'Kontribusi', ikon: HandCoins, keterangan: 'Uang yang dijanjikan dan sudah diterima per Pihak' },
   { href: '/share', label: 'Share Link', ikon: ShareNetwork, keterangan: 'Bagikan ringkasan ke Pembaca lewat link' },
   { href: '/pengaturan', label: 'Pengaturan', ikon: GearSix, keterangan: 'Kategori Vendor, Pihak, dan Komponen pembanding' },
 ];

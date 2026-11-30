@@ -79,10 +79,10 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 
 | Nilai | Dipakai di | Alasan |
 |---|---|---|
-| `12px` | `.kartu`, `.kosong`, `.tabel-geser`, `.dialog` (sheet) | Permukaan besar yang menampung isi dibuat lebih lunak supaya terbaca sebagai container |
+| `12px` | `.kartu`, `.kosong`, `.tabel-geser`, `.dialog` (sheet), `.kotak-ringkasan`, `.kelompok-terlambat` | Permukaan besar yang menampung isi dibuat lebih lunak supaya terbaca sebagai container |
 | `8px` | Tombol (`.tombol-utama`, `.tombol-sekunder`, `.tombol-bahaya`), isian form, tab | Kontrol interaktif satu keluarga bentuk, lebih kecil dari container supaya hierarki terbaca |
 | `999px` | Hanya `.chip` | Bentuk pil membedakan chip (status dan filter) dari tombol |
-| `4px` | `.pesan-galat`, `.pesan-berhasil`, `.menu-lainnya`, `.kelompok-terlambat` | Belum diubah di Task 1, mengikuti nilai lama sampai task tampilannya dikerjakan |
+| `4px` | `.pesan-galat`, `.pesan-berhasil` | Belum diubah di Task 1, mengikuti nilai lama sampai task tampilannya dikerjakan |
 
 ### Garis dan bingkai
 
@@ -134,7 +134,9 @@ Skala yang dipakai (dalam `rem`, 1rem = 16px): `0.125`, `0.25`, `0.5`, `0.75`, `
 | Nilai | Dipakai di |
 |---|---|
 | `2rem`, line-height 1.15 | Judul halaman (`h1`) |
-| `1.75rem` | Judul kelompok Terlambat di dashboard |
+| `1.5rem` | Judul kelompok Terlambat di Beranda (titik fokus) |
+| `1.25rem` | Judul kelompok lain di Beranda dan nominal di kotak ringkasan |
+| `1.125rem`, 700 | Judul kartu agenda (link), cukup besar dibaca sekilas tapi di bawah nominal `1.5rem` |
 | `1.5rem` | Judul kartu (`.kartu h2`) |
 | `1.375rem` | Judul kecil di kartu (`.kartu h3`) |
 | `1.25rem` | Judul sub-bagian (`.bagian h3`), nama Paket di tabel Komparasi, label Share Link, total Kontribusi, pesan link tidak aktif |
@@ -154,7 +156,6 @@ Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item
 | `width: 100%`, `max-width: 720px`, `max-height: 90dvh`, `margin: auto auto 0` | `.dialog` (sheet) | Sheet menempel di bawah dan memenuhi lebar di HP, tidak melebar di laptop. Tingginya dibatasi 90dvh supaya isi bisa digulir saat keyboard HP terbuka |
 | `padding-bottom: calc(1.25rem + env(safe-area-inset-bottom))` | `.dialog` (sheet) | Tombol terakhir tidak tertutup indikator home iPhone |
 | `animation: sheet-masuk 200ms ease-out` (`translateY(100%)` ke `0`), mati di `prefers-reduced-motion` | `.dialog[open]` (sheet) | Satu-satunya animasi non-hover. Menunjukkan sheet datang dari bawah, selaras MOTION 1. Penutupan tanpa animasi supaya fokus langsung kembali |
-| `min-width: 12rem` | `.menu-lainnya` | Label menu terpanjang ("Share Link", "Pengaturan") muat dalam satu baris |
 | Grid 5 kolom sama lebar | Navigasi bawah | Empat halaman utama ditambah Lainnya |
 | Breakpoint `560px` | Filter Vendor dan pilih kategori menjadi satu baris. Filter Tugas (`.filter-empat`: PIC, Acara, Vendor, Status) menjadi dua kolom, dengan "Terapkan" di baris sendiri rata kiri | Di bawah 560px filter ditumpuk satu kolom supaya tidak ada scroll horizontal. Empat pilihan plus tombol terlalu sempit dalam satu baris 720px |
 | Breakpoint `359px` | Ukuran huruf navigasi bawah | Lihat ukuran huruf |
@@ -173,6 +174,17 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.label-kecil`: `0.875rem`, `--teks-lembut` | Keterangan di bawah atau di samping nominal dan judul | Hierarki kedua setelah nominal |
 | `.daftar-baris`: pemisah `1px --garis-tipis` | Baris di dalam satu kartu | Baris dipisah tanpa menggandakan bingkai kartu |
 | `.chip`: `0.875rem`, 600, padding `0.125rem 0.625rem` | Status di `StatusLabel` dan `StatusPaketLabel` | Pil kecil yang tetap memuat label teks, jadi status tidak hanya dibedakan warna |
+
+### Lainnya, Beranda, dan kartu agenda
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.baris-lainnya`: `min-height: 56px`, `gap: 0.75rem`, `padding: 0.5rem 1rem` | Baris di halaman Lainnya | 56px lebih lega dari 44px karena baris memuat ikon, judul, dan keterangan dua baris. Jarak ikon ke teks sama dengan jarak antar kartu |
+| `.ringkasan-beranda`: dua kolom, `gap: 0.75rem`, satu kolom di bawah `360px` | `RingkasanBeranda` | Dua angka berdampingan terbaca sekilas. Di bawah 360px nominal besar tidak muat dua kolom |
+| `.kotak-ringkasan`: latar `--surface`, teks `--primary` (5.75:1), `padding: 1rem`, radius `12px`, `min-height: 44px` | Kotak Sisa tagihan dan Tugas belum selesai | Pasangan warna sudah tercatat dan lolos AA. Radius dan padding sama dengan kartu. Nilai di dalamnya `1.25rem` agar `Rp 125.000.000` muat di setengah lebar 375px |
+| `.kartu-ketuk`: `position: relative`, link judul `::after { inset: 0 }`, tombol `z-index: 1` | Kartu agenda (dipakai ulang di kartu Vendor dan Uang) | Seluruh kartu bisa diketuk tanpa menumpuk link di dalam link. Tombol aksi tetap menjalankan aksinya |
+| `.agenda-judul`: `1.125rem`, 700, `min-height: 44px`, `overflow-wrap: anywhere` | Judul kartu agenda | Tap target 44px untuk link judul. Nama panjang tanpa spasi pecah di dalam kartu, tidak melebarkan halaman |
+| Tombol aksi kartu agenda lebar penuh | `.aksi-agenda button` | Mudah diketuk jempol di 375px |
 
 ### Kepala halaman, tab, dan chip filter
 
