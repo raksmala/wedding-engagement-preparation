@@ -1,12 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { admin, bersihkanTest, buatEditorTest, hapusDataUji } from '../db/helpers';
+import { admin, bersihkanTest, buatEditorTest, hapusDataUji, hapusVendorId } from '../db/helpers';
 import { formatRupiah } from '../../src/lib/rupiah';
 import { ringkasUang } from '../../src/lib/uang';
 import { masukSebagaiEditor } from './helpers';
 
 const EMAIL = 'uang@test.local';
 let editor: SupabaseClient;
+// Id Vendor yang dibuat test ini, supaya bisa dihapus persis walau namanya tidak berawalan "Uji ".
+const vendorDibuat: string[] = [];
 
 const formatJakarta = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Jakarta',
@@ -31,6 +33,7 @@ test.beforeEach(async ({ page }) => {
 
 test.afterAll(async () => {
   try {
+    await hapusVendorId(vendorDibuat);
     await hapusDataUji();
   } finally {
     await bersihkanTest();
@@ -53,6 +56,7 @@ async function vendorDenganBayar(nama: string, harga: number, bayar: Bayar[]): P
     .select('id')
     .single();
   if (error) throw error;
+  vendorDibuat.push(v.id);
   const { error: e2 } = await editor
     .from('vendor_acara')
     .insert({ vendor_id: v.id, acara_id: await idByNama('acara', 'Resepsi') });
@@ -211,7 +215,8 @@ test('navigasi Uang aktif di /uang dan /kontribusi, tab berpindah, param tidak d
 
 test('375px: nama vendor 60 karakter tanpa spasi tidak melebarkan halaman, tap target 44px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const panjang = `Uji${'X'.repeat(57)}`;
+  // Berawalan "Uji " (dengan spasi) supaya hapusDataUji() ikut menghapusnya; 56 X tetap satu kata tanpa spasi.
+  const panjang = `Uji ${'X'.repeat(56)}`;
   await vendorDenganBayar(panjang, 125_000_000, [
     { jenis: 'pelunasan', nominal: 125_000_000, jatuhTempo: -1 },
     { jenis: 'dp', nominal: 1_000_000, dibayar: -1 },

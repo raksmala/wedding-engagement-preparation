@@ -9,6 +9,8 @@ let editor: SupabaseClient;
 // Baris default yang diubah test ini. DB dev dipakai bersama, jadi keduanya selalu dipulihkan di afterAll.
 let lainnyaId: string;
 let hiburanId: string;
+// Nilai arsip asli Kategori "Hiburan", dibaca sekali dan dipulihkan persis.
+let hiburanArsipAsli = false;
 
 async function idByNama(tabel: string, nama: string): Promise<string> {
   const { data, error } = await editor.from(tabel).select('id').eq('nama', nama).single();
@@ -19,7 +21,7 @@ async function idByNama(tabel: string, nama: string): Promise<string> {
 async function pulihkanDefault() {
   const { error: e1 } = await editor.from('pihak').update({ nama: 'Lainnya' }).eq('id', lainnyaId);
   if (e1) throw e1;
-  const { error: e2 } = await editor.from('kategori_vendor').update({ arsip: false }).eq('id', hiburanId);
+  const { error: e2 } = await editor.from('kategori_vendor').update({ arsip: hiburanArsipAsli }).eq('id', hiburanId);
   if (e2) throw e2;
 }
 
@@ -49,6 +51,9 @@ test.beforeAll(async () => {
   if (!lainnya) throw new Error('Pihak default "Lainnya" tidak ditemukan');
   lainnyaId = lainnya.id;
   hiburanId = await idByNama('kategori_vendor', 'Hiburan');
+  const { data: hib, error: eHib } = await editor.from('kategori_vendor').select('arsip').eq('id', hiburanId).single();
+  if (eHib) throw eHib;
+  hiburanArsipAsli = hib.arsip;
   await pulihkanDefault();
 });
 

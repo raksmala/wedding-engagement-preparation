@@ -9,12 +9,31 @@ const NAMA_DEFAULT = ['Lamaran', 'Akad', 'Resepsi', 'Ngunduh Mantu'];
 // Service role tidak bisa menulis acara (trigger audit butuh sesi Editor), jadi pakai klien Editor.
 let editor: SupabaseClient;
 
-async function pulihkanDefault() {
+type BarisAcara = { id: string; tanggal: string | null; lokasi: string | null; perkiraan: string | null; catatan: string | null };
+// Nilai asli keempat Acara default, dibaca di beforeAll dan ditulis kembali persis per id.
+let snapshot: BarisAcara[] = [];
+
+async function kosongkanDefault() {
   const { error } = await editor
     .from('acara')
     .update({ tanggal: null, lokasi: null, perkiraan: null, catatan: null })
-    .in('nama', NAMA_DEFAULT);
+    .in('id', snapshot.map((b) => b.id));
   if (error) throw error;
+  const { error: e2 } = await editor
+    .from('acara')
+    .delete()
+    .like('nama', 'Acara Uji %');
+  if (e2) throw e2;
+}
+
+async function pulihkanSnapshot() {
+  for (const b of snapshot) {
+    const { error } = await editor
+      .from('acara')
+      .update({ tanggal: b.tanggal, lokasi: b.lokasi, perkiraan: b.perkiraan, catatan: b.catatan })
+      .eq('id', b.id);
+    if (error) throw error;
+  }
   const { error: e2 } = await editor
     .from('acara')
     .delete()
@@ -24,16 +43,32 @@ async function pulihkanDefault() {
 
 test.beforeAll(async () => {
   editor = await buatEditorTest(EMAIL);
+  const { data, error } = await editor
+    .from('acara')
+    .select('id, tanggal, lokasi, perkiraan, catatan')
+    .in('nama', NAMA_DEFAULT);
+  if (error) throw error;
+  snapshot = data as BarisAcara[];
+  if (snapshot.length !== NAMA_DEFAULT.length) throw new Error('Acara default tidak lengkap, snapshot dibatalkan');
 });
 
+// Test membaca keadaan "belum ada tanggal", jadi nilai asli dikosongkan sebentar lalu dikembalikan
+// persis setelah tiap test.
 test.beforeEach(async ({ page }) => {
-  await pulihkanDefault();
+  await kosongkanDefault();
   await masukSebagaiEditor(page, EMAIL);
 });
 
+test.afterEach(async () => {
+  await pulihkanSnapshot();
+});
+
 test.afterAll(async () => {
-  await pulihkanDefault();
-  await bersihkanTest();
+  try {
+    await pulihkanSnapshot();
+  } finally {
+    await bersihkanTest();
+  }
 });
 
 function kartu(page: Page, nama: string) {

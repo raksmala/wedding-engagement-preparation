@@ -4,7 +4,10 @@
 // fokus harus masuk ke sheet, Escape harus menutup, dan fokus harus kembali ke pembukanya.
 // NON-MUTATING: tidak ada form dikirim, tidak ada konfirmasi hapus, dan semua request tulis ke app
 // atau Supabase (selain GET/HEAD/OPTIONS, di semua host) dibatalkan oleh route guard, yang diuji dulu
-// sebelum penyisiran dimulai. Data asli di DB dev tidak tersentuh.
+// sebelum penyisiran dimulai. Penyisiran itu sendiri tidak menulis apa pun.
+// Catatan: seed() di data.ts memang menulis ke DB dev (data uji "Uji ", dan sebelumnya juga mengubah
+// Acara Resepsi asli). Itu diperbaiki: nilai asli Resepsi dicatat di seed() dan ditulis kembali
+// oleh bersihkanGate().
 // Hasil ditulis ke test-results/klik.json dan test-results/klik.md.
 import fs from 'node:fs';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';

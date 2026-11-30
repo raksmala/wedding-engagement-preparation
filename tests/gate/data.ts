@@ -8,6 +8,9 @@ export const NOL = '00000000-0000-4000-8000-000000000000';
 export let editor: SupabaseClient;
 export const id: Record<string, string> = {};
 
+// Nilai asli Resepsi sebelum seed() mengubahnya, ditulis kembali persis oleh bersihkanGate().
+let resepsiAsli: { id: string; tanggal: string | null; lokasi: string | null } | null = null;
+
 export function tanggal(geserHari: number): string {
   const d = new Date(Date.now() + 7 * 3600_000 + geserHari * 86_400_000);
   return d.toISOString().slice(0, 10);
@@ -55,6 +58,10 @@ export async function seed() {
   for (const a of ['Lamaran', 'Akad', 'Resepsi']) id[a] = await idByNama('acara', a);
   for (const p of ['Rendy']) id[p] = await idByNama('pihak', p);
   id.editor = (await satu(editor.from('editor').select('id').eq('email', EMAIL).single())).id;
+  if (!resepsiAsli) {
+    const { tanggal: t, lokasi: l } = await satu(editor.from('acara').select('tanggal, lokasi').eq('id', id.Resepsi).single());
+    resepsiAsli = { id: id.Resepsi, tanggal: t, lokasi: l };
+  }
   await satu(editor.from('acara').update({ tanggal: tanggal(30), lokasi: 'Gedung Uji' }).eq('id', id.Resepsi));
 
   id.kapasitas = (
@@ -164,6 +171,14 @@ export async function seed() {
 }
 
 export async function bersihkanGate() {
+  if (resepsiAsli) {
+    const { error } = await editor
+      .from('acara')
+      .update({ tanggal: resepsiAsli.tanggal, lokasi: resepsiAsli.lokasi })
+      .eq('id', resepsiAsli.id);
+    if (error) throw error;
+    resepsiAsli = null;
+  }
   await hapusDataUji();
   await admin.from('komponen').delete().like('nama', 'Uji %');
   await admin.from('share_link').delete().like('label', 'Uji %');

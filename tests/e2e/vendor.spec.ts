@@ -7,7 +7,7 @@ const EMAIL = 'vendor@test.local';
 let editor: SupabaseClient;
 
 async function bersihkanVendor() {
-  const { error } = await editor.from('vendor').delete().like('nama', 'Foto A%');
+  const { error } = await editor.from('vendor').delete().eq('nama', 'Foto A');
   if (error) throw error;
   const { error: e2 } = await editor.from('vendor').delete().like('nama', 'Vendor Uji %');
   if (e2) throw e2;
