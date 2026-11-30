@@ -68,14 +68,17 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.goto('/');
       const tombolBayar = page.getByRole('button', { name: 'Tandai dibayar: Termin Uji Gate Venue Alpha' });
       await tombolBayar.click();
-      await expect(tombolBayar).toHaveAttribute('aria-expanded', 'true');
-      await page.getByRole('button', { name: 'Batal' }).click();
-      await expect(tombolBayar).toHaveAttribute('aria-expanded', 'false');
+      const sheet = page.getByRole('dialog', { name: /Tandai dibayar/ });
+      await expect(sheet).toBeVisible();
+      await sheet.getByRole('button', { name: 'Batal' }).click();
+      await expect(sheet).toBeHidden();
       await expect(tombolBayar).toBeFocused();
 
       await tombolBayar.click();
-      await page.getByRole('button', { name: 'Simpan' }).click();
-      await expect(page.getByRole('alert')).toBeVisible();
+      await sheet.getByRole('button', { name: 'Simpan' }).click();
+      await expect(sheet.getByRole('alert')).toBeVisible();
+      await sheet.getByRole('button', { name: 'Batal' }).click();
+      await expect(sheet).toBeHidden();
 
       const terlambat = page.getByRole('heading', { name: /^Terlambat \(\d+\)$/ });
       const sebelum = await terlambat.innerText();
@@ -83,8 +86,8 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(terlambat).not.toHaveText(sebelum);
       await expect(terlambat).toBeFocused();
 
-      await page.getByRole('link', { name: 'Uji Gate Venue Alpha' }).first().click();
-      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}$`));
+      await page.getByRole('link', { name: 'Termin Uji Gate Venue Alpha' }).click();
+      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}\\?tab=kontrak$`));
     });
 
     test('acara: dialog hapus Batal, acara terpakai ditolak, Simpan kembali ke daftar', async ({ page }) => {

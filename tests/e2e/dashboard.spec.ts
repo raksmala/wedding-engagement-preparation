@@ -246,7 +246,7 @@ test('ringkasan menampilkan sisa tagihan dan tugas belum selesai sesuai DB', asy
   await page.goto('/');
   const tagihan = page.getByRole('link', { name: /Sisa tagihan/ });
   await expect(tagihan).toContainText(formatRupiah(ada.sisaTagihan));
-  await expect(tagihan).toHaveAttribute('href', '/uang');
+  await expect(tagihan).toHaveAttribute('href', '/vendor');
   const tugas = page.getByRole('link', { name: /Tugas belum selesai/ });
   await expect(tugas).toContainText(String(ada.tugasBelum));
   await expect(tugas).toHaveAttribute('href', '/tugas');
