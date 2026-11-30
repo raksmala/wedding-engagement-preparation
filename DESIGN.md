@@ -185,6 +185,7 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.kartu-ketuk`: `position: relative`, link judul `::after { inset: 0 }`, tombol `z-index: 1` | Kartu agenda (dipakai ulang di kartu Vendor dan Uang) | Seluruh kartu bisa diketuk tanpa menumpuk link di dalam link. Tombol aksi tetap menjalankan aksinya |
 | `.agenda-judul`: `1.125rem`, 700, `min-height: 44px`, `overflow-wrap: anywhere` | Judul kartu agenda | Tap target 44px untuk link judul. Nama panjang tanpa spasi pecah di dalam kartu, tidak melebarkan halaman |
 | Tombol aksi kartu agenda lebar penuh | `.aksi-agenda button` | Mudah diketuk jempol di 375px |
+| `.vendor-nama`: `1.125rem`, 700, `min-height: 44px`, `overflow-wrap: anywhere`, chip status di kanan atas (`.vendor-atas`, flex) | Kartu Vendor dan kartu kategori Komparasi | Sama dengan judul kartu agenda supaya kartu ketuk konsisten; nama 60 karakter tanpa spasi pecah di dalam kartu |
 
 ### Kepala halaman, tab, dan chip filter
 

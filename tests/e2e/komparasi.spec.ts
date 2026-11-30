@@ -159,7 +159,7 @@ test('vendor satu acara: pilih paket menjadikannya Booked dan paket lain Tidak d
   await expect(page.getByRole('button', { name: /Uji Paket A/ })).toHaveCount(0);
 
   await page.goto('/vendor');
-  await page.getByRole('link', { name: 'Lihat Uji Foto A' }).click();
+  await page.getByRole('link', { name: 'Uji Foto A', exact: true }).click();
   await expect(page.getByTestId('status-vendor')).toHaveText('Booked');
   await page.getByRole('link', { name: 'Bandingkan paket di kategori ini' }).click();
   await expect(page).toHaveURL(new RegExp(`/komparasi/${kategoriId}$`));
@@ -224,9 +224,13 @@ test('filter acara dan toggle vendor batal', async ({ page }) => {
 test('daftar kategori menampilkan jumlah paket dan menuju tabel', async ({ page }) => {
   await siapkan();
   await page.goto('/komparasi');
-  const kartu = page.getByRole('listitem').filter({ hasText: 'Foto & Video' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendor' })).toBeVisible();
+  const tab = page.getByRole('navigation', { name: 'Bagian vendor' });
+  await expect(tab.getByRole('link', { name: 'Komparasi' })).toHaveAttribute('aria-current', 'page');
+  await expect(tab.getByRole('link', { name: 'Daftar' })).not.toHaveAttribute('aria-current', 'page');
+  const kartu = page.locator('li.kartu-ketuk').filter({ hasText: 'Foto & Video' });
   await expect(kartu).toContainText(/\d+ paket/);
-  await kartu.getByRole('link', { name: 'Bandingkan' }).click();
+  await kartu.getByRole('link', { name: /Foto & Video/ }).click();
   await expect(page).toHaveURL(new RegExp(`/komparasi/${kategoriId}$`));
   await page.goto('/komparasi/bukan-uuid');
   await expect(page.getByText('Kategori tidak ditemukan.')).toBeVisible();

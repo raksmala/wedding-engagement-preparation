@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { bersihkanTest, buatEditorTest } from '../db/helpers';
+import { bersihkanTest, buatEditorTest, hapusDataUji } from '../db/helpers';
 import { masukSebagaiEditor } from './helpers';
 
 const EMAIL = 'vendor@test.local';
@@ -11,6 +11,15 @@ async function bersihkanVendor() {
   if (error) throw error;
   const { error: e2 } = await editor.from('vendor').delete().like('nama', 'Vendor Uji %');
   if (e2) throw e2;
+  await hapusDataUji();
+}
+
+function kartu(page: Page, nama: string) {
+  return page.locator('li.kartu-ketuk').filter({ has: page.getByRole('link', { name: nama, exact: true }) });
+}
+
+function chipStatus(page: Page, nama: string) {
+  return page.getByRole('navigation', { name: 'Filter status' }).getByRole('link', { name: nama, exact: true });
 }
 
 test.beforeAll(async () => {
@@ -49,25 +58,86 @@ test('tambah vendor, tombol Chat WhatsApp, dan filter Status', async ({ page }) 
   );
   await expect(page.getByText(/Terakhir diubah oleh .+, /)).toBeVisible();
 
-  await page.goto('/vendor?status=kandidat');
-  await expect(page.getByRole('heading', { name: 'Foto A' })).toBeVisible();
+  await page.goto('/vendor');
+  await chipStatus(page, 'Kandidat').click();
+  await expect(page).toHaveURL(/status=kandidat/);
+  await expect(page.getByRole('link', { name: 'Foto A', exact: true })).toBeVisible();
 
-  await page.goto('/vendor?status=booked');
-  await expect(page.getByRole('heading', { name: 'Foto A' })).toHaveCount(0);
-  await expect(page.getByText('Tidak ada vendor yang cocok dengan filter ini.')).toBeVisible();
+  await chipStatus(page, 'Booked').click();
+  await expect(page).toHaveURL(/status=booked/);
+  await expect(chipStatus(page, 'Booked')).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('link', { name: 'Foto A', exact: true })).toHaveCount(0);
 });
 
-test('filter lewat form memakai query string', async ({ page }) => {
+test('filter lewat chip langsung berlaku tanpa tombol Terapkan', async ({ page }) => {
   await tambahFotoA(page);
   await page.goto('/vendor');
-  await page.getByLabel('Kategori').selectOption({ label: 'Venue' });
-  await page.getByRole('button', { name: 'Terapkan' }).click();
+  await expect(page.getByRole('button', { name: 'Terapkan' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Filter kategori' }).getByRole('link', { name: 'Venue', exact: true }).click();
   await expect(page).toHaveURL(/kategori=/);
-  await expect(page.getByRole('heading', { name: 'Foto A' })).toHaveCount(0);
-  await page.getByLabel('Kategori').selectOption({ label: 'Foto & Video' });
-  await page.getByLabel('Acara').selectOption({ label: 'Lamaran' });
-  await page.getByRole('button', { name: 'Terapkan' }).click();
-  await expect(page.getByRole('heading', { name: 'Foto A' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Foto A', exact: true })).toHaveCount(0);
+  await page
+    .getByRole('navigation', { name: 'Filter kategori' })
+    .getByRole('link', { name: 'Foto & Video', exact: true })
+    .click();
+  await expect(page.getByRole('navigation', { name: 'Filter kategori' }).getByRole('link', { name: 'Foto & Video' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await page.getByRole('navigation', { name: 'Filter acara' }).getByRole('link', { name: 'Lamaran', exact: true }).click();
+  await expect(page).toHaveURL(/kategori=.*acara=|acara=.*kategori=/);
+  await expect(page.getByRole('link', { name: 'Foto A', exact: true })).toBeVisible();
+});
+
+test('chip tidak saling menghapus dan Semua hanya menghapus key barisnya', async ({ page }) => {
+  await page.goto('/vendor');
+  await page.getByRole('navigation', { name: 'Filter acara' }).getByRole('link', { name: 'Resepsi', exact: true }).click();
+  await expect(page).toHaveURL(/acara=[0-9a-f-]{36}/);
+  await chipStatus(page, 'Survei/Nego').click();
+  await expect(page).toHaveURL(/acara=[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/status=survei_nego/);
+  await chipStatus(page, 'Semua status').click();
+  await expect(page).toHaveURL(/acara=[0-9a-f-]{36}/);
+  await expect(page).not.toHaveURL(/status=/);
+});
+
+test('mengetuk bagian mana pun di kartu membuka detail vendor', async ({ page }) => {
+  await tambahFotoA(page);
+  const id = page.url().split('/').pop()!;
+  await page.goto('/vendor');
+  const k = kartu(page, 'Foto A');
+  const kotak = (await k.boundingBox())!;
+  await page.mouse.click(kotak.x + kotak.width - 8, kotak.y + kotak.height - 8);
+  await expect(page).toHaveURL(new RegExp(`/vendor/${id}$`));
+});
+
+test('filter tidak dikenal jatuh ke Semua tanpa error', async ({ page }) => {
+  await page.goto('/vendor?status=apa');
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendor' })).toBeVisible();
+  await expect(chipStatus(page, 'Semua status')).toHaveAttribute('aria-current', 'true');
+});
+
+test('tab Daftar aktif di /vendor', async ({ page }) => {
+  await page.goto('/vendor');
+  const tab = page.getByRole('navigation', { name: 'Bagian vendor' });
+  await expect(tab.getByRole('link', { name: 'Daftar' })).toHaveAttribute('aria-current', 'page');
+  await expect(tab.getByRole('link', { name: 'Komparasi' })).not.toHaveAttribute('aria-current', 'page');
+});
+
+test('375px: nama vendor 60 karakter tanpa spasi pecah baris di dalam kartu', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const nama = 'Uji ' + 'X'.repeat(56);
+  const { data: k } = await editor.from('kategori_vendor').select('id').eq('nama', 'Venue').single();
+  const { error } = await editor.from('vendor').insert({ nama, kategori_vendor_id: k!.id });
+  if (error) throw error;
+  await page.goto('/vendor');
+  const lebih = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(lebih).toBe(false);
+  const link = page.getByRole('link', { name: nama, exact: true });
+  await expect(link).toBeVisible();
+  const kotakKartu = (await link.locator('xpath=ancestor::li[1]').boundingBox())!;
+  const kotakLink = (await link.boundingBox())!;
+  expect(kotakLink.x + kotakLink.width).toBeLessThanOrEqual(kotakKartu.x + kotakKartu.width + 1);
 });
 
 test('mengubah status, termasuk Batal dari status mana saja', async ({ page }) => {

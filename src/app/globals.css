@@ -928,6 +928,39 @@ details[open] > summary::after {
   z-index: 1;
 }
 
+.kartu-vendor .vendor-atas {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.kartu-vendor .vendor-atas .chip {
+  flex: 0 0 auto;
+}
+
+.kartu-vendor p.vendor-nama {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-vendor .vendor-nama a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-vendor .label-kecil {
+  margin: 0;
+}
+
 .kartu-agenda .agenda-atas {
   display: flex;
   flex-wrap: wrap;

@@ -323,7 +323,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(dialog.getByRole('button', { name: 'Batal' })).toBeFocused();
       await dialog.getByRole('button', { name: 'Batal' }).click();
       await expect(dialog).toBeHidden();
-      await page.getByRole('link', { name: 'Kembali ke daftar kategori' }).click();
+      await page.getByRole('link', { name: 'Kembali ke Komparasi' }).click();
       await expect(page).toHaveURL(/\/komparasi$/);
     });
 
