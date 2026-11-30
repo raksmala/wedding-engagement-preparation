@@ -385,7 +385,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.goto('/halaman-yang-tidak-ada');
       await expect(page).toHaveTitle('Halaman tidak ditemukan | Rendy & Dinar');
       await expect(page.getByRole('navigation', { name: 'Navigasi utama' })).toHaveCount(0);
-      await page.getByRole('link', { name: 'Kembali ke dashboard' }).click();
+      await page.getByRole('link', { name: 'Kembali ke beranda' }).click();
       await expect(page).toHaveURL(/\/$/);
     });
   });

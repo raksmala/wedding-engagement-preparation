@@ -67,8 +67,9 @@ Garis tipis ganda berwarna `--primary` sebagai pemisah di bawah judul halaman, m
 - Keputusan visual yang belum ada di file ini (radius, jarak, bayangan) dicatat di sini beserta alasannya saat dibuat.
 - Navigasi bawah: bar tetap di bawah layar dengan latar `--bg` dan garis atas `--garis`. Tiap item berisi ikon Phosphor 24px di atas label 0.75rem. Halaman aktif ditandai ikon `fill`, garis atas 3px `--primary`, dan huruf tebal, jadi tidak hanya dibedakan warna. Tinggi item 56px supaya mudah diketuk dengan jempol. Berisi 5 item (Beranda, Vendor, Tugas, Uang, Lainnya). Uang aktif di `/uang` dan `/kontribusi`. Lainnya membuka halaman `/lainnya` (daftar Acara, Share Link, Pengaturan), bukan menu popup. Komparasi dihitung aktif di Vendor, Acara, Share Link, dan Pengaturan di Lainnya.
 - Dashboard: kelompok Terlambat diberi bingkai 2px `--primary` dan judul lebih besar sebagai satu-satunya titik fokus. Kelompok lain memakai gaya `bagian` biasa.
-- Halaman Pembaca (`/s/[token]`, class `.halaman-pembaca`): lebar isi maksimal 720px, sama dengan shell Editor (`.isi-utama`), dengan padding 1rem di kiri dan kanan supaya tetap pas di 375px. Tanpa navigasi bawah dan tanpa link ke halaman Editor. Wordmark "Rendy & Dinar" menjadi judul halaman dengan motif garis ganda, label Share Link di bawahnya. Kartu dan status memakai gaya yang sama dengan halaman Editor.
-- Halaman 404 (`src/app/not-found.tsx`, class `.halaman-mandiri`): ukuran sama dengan `.halaman-pembaca`, tanpa navigasi bawah. Wordmark "Rendy & Dinar" sebagai judul, lalu tampilan kosong dengan link "Kembali ke dashboard".
+- Halaman Pembaca (`/s/[token]`, class `.halaman-pembaca`): lebar isi maksimal 720px, sama dengan shell Editor (`.isi-utama`), dengan padding 1rem di kiri dan kanan supaya tetap pas di 375px. Tanpa navigasi bawah dan tanpa link ke halaman Editor. Wordmark "Rendy & Dinar" menjadi judul halaman lewat `KepalaHalaman` (tanpa kembali dan aksi, jadi motif garis ganda tanpa link), label Share Link di bawahnya. Kartu `.kartu`, chip, dan `.nominal-besar` sama dengan halaman Editor, jadi tidak ada nilai visual baru. Kontribusi per Pihak ditampilkan dalam satu kartu berisi `.daftar-baris`, supaya pemisah antarbaris memakai `--garis-tipis` yang sudah ada.
+- Halaman 404 (`src/app/not-found.tsx`, class `.halaman-mandiri`): ukuran sama dengan `.halaman-pembaca`, tanpa navigasi bawah. Wordmark "Rendy & Dinar" sebagai judul, lalu tampilan kosong dengan link "Kembali ke beranda". 404 di dalam `(app)` memakai `Kosong` dengan link kembali ke daftar induknya.
+- Halaman login (`/login`, class `.halaman-mandiri`): wordmark lewat `KepalaHalaman`, satu kalimat "Masuk dengan akun Google yang terdaftar.", dan tombol Google di dalam `.kartu`. Ikon `GoogleLogo` Phosphor 20px (`aria-hidden`) menemani label, tanpa warna merek baru. Tidak ada nilai visual baru.
 - Pesan berhasil (misalnya "Link disalin") memakai bingkai 1px `--accent` dengan teks `--teks` tebal, pasangan dari `pesan-galat` yang berbingkai `--primary`. Statusnya tetap dibaca dari teks, bukan dari warna bingkai.
 
 ## Nilai visual yang dipakai di `globals.css`
@@ -94,7 +95,7 @@ Dicatat saat Task 14 dari isi `src/app/globals.css`. Kalau nilai baru ditambahka
 | `2px solid var(--primary)` | `.kelompok-terlambat` | Satu-satunya titik fokus dashboard, jadi bingkainya lebih tebal dari kartu biasa |
 | `2px solid var(--primary)` | `.langkah-perhatian` (kotak Langkah berikutnya, nada perhatian) | Pembayaran terlambat harus langsung terbaca, sama seperti `.kelompok-terlambat` |
 | `3px` garis atas `--primary` | Item navigasi bawah yang aktif | Penanda halaman aktif selain warna dan tebal huruf |
-| Blok `5px` dengan garis atas dan bawah `1px --primary` | `.judul-halaman::after` | Motif garis tipis ganda (jarak 3px di antara dua garis) |
+| Blok `5px` dengan garis atas dan bawah `1px --primary` | `.kepala-halaman::after` | Motif garis tipis ganda (jarak 3px di antara dua garis) |
 | `outline: 2px solid var(--primary)`, `outline-offset: 2px` | `:focus-visible` global | Fokus keyboard selalu terlihat. 8.90:1 di atas `--bg`, 5.75:1 di atas `--surface` |
 | `outline-offset: -4px` | Fokus di dalam `.navigasi-bawah` | Bar menempel di tepi layar, jadi garis fokus digambar di dalam item supaya tidak terpotong |
 
@@ -251,7 +252,7 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.chip-lembut` | Batal, Paket Tidak dipilih, Share Link Dicabut, Diarsipkan |
 | `.chip-netral` | Kandidat, Survei/Nego, Belum lunas, Terjadwal, Paket Aktif, Tugas Belum selesai |
 
-Chip memakai warna sendiri, termasuk di kolom Paket Terpilih (chip netral tetap putih di atas `--surface`, teks `--teks` 15.33:1). Label status lama (`.status-label`) masih dipakai di beberapa halaman sampai task-nya dikerjakan. Di kolom Paket Terpilih pada tabel Komparasi (latar `--surface`), semua teks termasuk status dan link memakai `--teks`, karena `--accent` di atas `--surface` hanya 3.36:1.
+Chip memakai warna sendiri, termasuk di kolom Paket Terpilih (chip netral tetap putih di atas `--surface`, teks `--teks` 15.33:1). Halaman Pembaca memakai chip yang sama (Tugas Belum selesai memakai `.chip-netral`). Class `.status-label` sudah dihapus. Di kolom Paket Terpilih pada tabel Komparasi (latar `--surface`), semua teks termasuk status dan link memakai `--teks`, karena `--accent` di atas `--surface` hanya 3.36:1.
 
 ## Hasil cek kontras
 
@@ -266,7 +267,7 @@ Dihitung dengan rumus luminans relatif WCAG 2.x (script node kecil, 24 November 
 | `--teks` | `--surface` | 8.71:1 | Lolos | Kolom Paket Terpilih di Komparasi |
 | `--teks-lembut` | `--surface` | 5.74:1 | Lolos | Saat ini tidak dipakai (sel kosong di kolom terpilih memakai `--teks`) |
 | `--primary` | `--surface` | 5.75:1 | Lolos | Saat ini tidak dipakai untuk teks. Garis fokus di kolom terpilih |
-| `--accent` | `--surface` | 3.36:1 | Gagal untuk teks normal | Tidak dipakai: ditimpa `.kolom-dipilih .status-label`. Jangan dipakai |
+| `--accent` | `--surface` | 3.36:1 | Gagal untuk teks normal | Tidak dipakai: status di kolom ini berupa chip, dan teks lain memakai `--teks`. Jangan dipakai |
 | `--teks` | `#fff` | 15.33:1 | Lolos | Isian form |
 | `--teks-lembut` | `#fff` | 10.10:1 | Lolos | Placeholder isian (`::placeholder`, `opacity: 1`) |
 | `--primary` | `#fff` | 10.11:1 | Lolos | Belum dipakai |

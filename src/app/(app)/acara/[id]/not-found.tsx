@@ -1,16 +1,11 @@
-import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
+import { Kosong } from '@/components/Kosong';
 
 export default function AcaraTidakDitemukan() {
   return (
     <>
-      <JudulHalaman judul="Acara tidak ditemukan" />
-      <p>Acara ini tidak ada atau sudah dihapus.</p>
-      <p>
-        <Link href="/acara" className="tautan-aksi">
-          Kembali ke daftar acara
-        </Link>
-      </p>
+      <KepalaHalaman judul="Acara tidak ditemukan" />
+      <Kosong pesan="Acara ini tidak ada atau sudah dihapus." aksi={{ label: 'Kembali ke daftar acara', href: '/acara' }} />
     </>
   );
 }

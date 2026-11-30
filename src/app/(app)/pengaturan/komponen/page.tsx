@@ -71,7 +71,7 @@ export default async function KomponenPage({
         <Kosong pesan="Pilih kategori vendor untuk melihat dan mengatur komponennya." />
       ) : (
         <section className="bagian" aria-labelledby="judul-daftar-komponen">
-          <h2 id="judul-daftar-komponen" tabIndex={-1}>
+          <h2 id="judul-daftar-komponen">
             Komponen {terpilih.nama}
           </h2>
           <BarisKomponen kategoriId={terpilih.id} daftar={daftar} />

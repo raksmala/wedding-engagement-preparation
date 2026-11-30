@@ -50,26 +50,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.judul-halaman {
-  margin: 0 0 1.5rem;
-}
-
-.judul-halaman h1 {
-  margin: 0;
-  padding-bottom: 0.5rem;
-  font-size: 2rem;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.judul-halaman::after {
-  content: "";
-  display: block;
-  height: 5px;
-  border-top: 1px solid var(--primary);
-  border-bottom: 1px solid var(--primary);
-}
-
 .tombol-utama {
   display: inline-flex;
   align-items: center;
@@ -297,26 +277,6 @@ a.tombol-utama {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-}
-
-.status-label {
-  font-weight: 600;
-}
-
-.status-aksen {
-  color: var(--accent);
-}
-
-.status-primer {
-  color: var(--primary);
-}
-
-.status-lembut {
-  color: var(--teks-lembut);
-}
-
-.status-teks {
-  color: var(--teks);
 }
 
 .form .pilihan {
@@ -660,7 +620,6 @@ a.tombol-sekunder {
   background: var(--surface);
 }
 
-.tabel-komparasi .kolom-dipilih .status-label,
 .tabel-komparasi .kolom-dipilih .nama-paket,
 .tabel-komparasi .kolom-dipilih a {
   color: var(--teks);
@@ -793,18 +752,6 @@ details[open] > summary::after {
 /* Log Kontak dan Tugas */
 .isi-panjang {
   white-space: pre-line;
-}
-
-/* Filter Tugas: empat pilihan dalam dua kolom, tombol Terapkan di baris sendiri. */
-@media (min-width: 560px) {
-  .filter.filter-empat {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .filter.filter-empat button {
-    justify-self: start;
-    grid-column: 1 / -1;
-  }
 }
 
 /* Shell: navigasi bawah tetap di layar, jadi isi halaman diberi ruang di bawah. */
@@ -1149,7 +1096,7 @@ details[open] > summary::after {
   font-size: 0.875rem;
 }
 
-/* Kepala halaman: kembali, judul, aksi. Motif garis ganda sama dengan .judul-halaman. */
+/* Kepala halaman: kembali, judul, aksi. Motif garis ganda untuk judul halaman. */
 .kepala-halaman {
   position: relative;
   display: flex;

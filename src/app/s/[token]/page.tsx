@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Rupiah } from '@/components/Rupiah';
 import { StatusLabel } from '@/components/StatusLabel';
 import type { IsiShareLink } from '@/lib/shareLink';
@@ -25,7 +25,7 @@ type Keuangan = NonNullable<IsiShareLink['keuangan']>;
 function Kerangka({ children }: { children: React.ReactNode }) {
   return (
     <main className="halaman-pembaca">
-      <JudulHalaman judul="Rendy & Dinar" />
+      <KepalaHalaman judul="Rendy & Dinar" />
       {children}
     </main>
   );
@@ -42,7 +42,7 @@ function SeksiAcara({ acara }: { acara: Acara[] }) {
           {acara.map((a, i) => (
             <li key={i} className="kartu">
               <h3>{a.nama}</h3>
-              <p className="teks-lembut">
+              <p className="label-kecil">
                 {a.tanggal
                   ? formatTanggal(a.tanggal)
                   : a.perkiraan
@@ -68,11 +68,11 @@ function SeksiVendor({ vendor }: { vendor: Vendor[] }) {
         <ul className="daftar-kartu" aria-label="Daftar vendor">
           {vendor.map((v, i) => (
             <li key={i} className="kartu">
-              <h3>{v.nama}</h3>
-              <p className="teks-lembut">{v.kategori}</p>
-              <p>
+              <div className="kartu-atas">
+                <h3>{v.nama}</h3>
                 <StatusLabel status={v.status} />
-              </p>
+              </div>
+              <p className="label-kecil">{v.kategori}</p>
               <p className={v.acara.length > 0 ? undefined : 'teks-lembut'}>
                 {v.acara.length > 0 ? `Acara: ${v.acara.join(', ')}` : 'Belum terhubung ke acara'}
               </p>
@@ -102,7 +102,7 @@ function SeksiTugas({ tugas }: { tugas: Tugas[] }) {
                 ) : tugasTerlambat(t, hariIni) ? (
                   <StatusLabel status="terlambat" />
                 ) : (
-                  <span className="status-label status-teks">Belum selesai</span>
+                  <span className="chip chip-netral">Belum selesai</span>
                 )}
               </p>
               <p>PIC {t.pic}</p>
@@ -157,7 +157,7 @@ function SeksiKeuangan({ keuangan }: { keuangan: Keuangan }) {
                   </div>
                   <div>
                     <dt>Sisa Tagihan</dt>
-                    <dd>
+                    <dd className="nominal-besar">
                       <Rupiah nilai={Math.max(0, sisa)} />
                     </dd>
                   </div>
@@ -173,17 +173,20 @@ function SeksiKeuangan({ keuangan }: { keuangan: Keuangan }) {
         <p className="teks-lembut">Belum ada kontribusi.</p>
       ) : (
         <>
-          <p className="total-kontribusi">
-            <span>Total dibayar</span> <Rupiah nilai={totalKontribusi} />
-          </p>
-          <ul className="daftar-alokasi" aria-label="Kontribusi per Pihak">
-            {keuangan.kontribusi.map((k, i) => (
-              <li key={i}>
-                <span>{k.nama}</span>
-                <Rupiah nilai={k.total} />
-              </li>
-            ))}
-          </ul>
+          <div className="kartu">
+            <p className="label-kecil">Total dibayar</p>
+            <p className="nominal-besar">
+              <Rupiah nilai={totalKontribusi} />
+            </p>
+            <ul className="daftar-alokasi daftar-baris" aria-label="Kontribusi per Pihak">
+              {keuangan.kontribusi.map((k, i) => (
+                <li key={i}>
+                  <span>{k.nama}</span>
+                  <Rupiah nilai={k.total} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </>
       )}
     </section>
