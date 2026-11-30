@@ -62,9 +62,9 @@ Isi tahap ini: daftar vendor dengan chip filter dan tab Daftar/Komparasi, kompar
 | R-09 Badge kapsul | PASS | Chip status dan filter membawa informasi, sesuai aturan chip di `DESIGN.md` |
 | R-10 Glassmorphism | PASS | Tidak ada |
 | R-12 Bayangan besar | PASS | Bayangan tetap hanya `.navigasi-bawah` dan `.dialog`. `.bar-simpan` memakai garis atas `--garis-tipis`, tanpa bayangan |
-| R-13 Animasi berlebihan | PASS | MOTION 1, tidak ada animasi baru |
-| R-14 Hover berlebihan | PASS | Hanya perubahan latar dan garis bawah yang sudah ada |
-| R-19 Layout simetris membosankan | PASS | Form berkelompok kartu dengan judul bagian, daftar vendor berkartu ketuk, detail bertab |
+| R-13 Glow | PASS | Tidak ada |
+| R-14 Kartu seragam tanpa hierarki | PASS | Form: legend 1.125rem tebal membedakan bagian dari field. Detail vendor: kotak Langkah berikutnya berbingkai berbeda dari kartu biasa |
+| R-19 Animasi | PASS | Tidak ada animasi baru. Sheet memakai animasi 200ms yang sudah tercatat |
 | R-22 Ilustrasi generik | PASS | Tidak ada |
 
 ## 5. Blok 3: Liveliness (semua harus ya)
