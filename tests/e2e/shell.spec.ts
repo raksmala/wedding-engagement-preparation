@@ -26,8 +26,8 @@ test('navigasi bawah 375px: ikon, label, dan item aktif mengikuti path', async (
   await masukSebagaiEditor(page, EMAIL);
   await page.goto('/acara');
   const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-  await expect(nav.getByRole('link')).toHaveText(['Beranda', 'Vendor', 'Tugas', 'Lainnya']);
-  await expect(nav.locator('svg[aria-hidden="true"]')).toHaveCount(4);
+  await expect(nav.getByRole('link')).toHaveText(['Beranda', 'Vendor', 'Tugas', 'Uang', 'Lainnya']);
+  await expect(nav.locator('svg[aria-hidden="true"]')).toHaveCount(5);
   await expect(nav.locator('details')).toHaveCount(0);
   await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Vendor' })).not.toHaveAttribute('aria-current', 'page');

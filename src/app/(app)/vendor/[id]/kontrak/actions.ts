@@ -22,6 +22,7 @@ export type AlokasiInput = { acara_id: string; nominal: number };
 function segarkan() {
   revalidatePath('/vendor/[id]', 'page');
   revalidatePath('/kontribusi');
+  revalidatePath('/uang');
   // Dashboard (Task 11) menampilkan Pembayaran Terjadwal.
   revalidatePath('/');
 }

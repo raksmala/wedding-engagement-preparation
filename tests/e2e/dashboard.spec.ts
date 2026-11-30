@@ -246,7 +246,7 @@ test('ringkasan menampilkan sisa tagihan dan tugas belum selesai sesuai DB', asy
   await page.goto('/');
   const tagihan = page.getByRole('link', { name: /Sisa tagihan/ });
   await expect(tagihan).toContainText(formatRupiah(ada.sisaTagihan));
-  await expect(tagihan).toHaveAttribute('href', '/vendor');
+  await expect(tagihan).toHaveAttribute('href', '/uang');
   const tugas = page.getByRole('link', { name: /Tugas belum selesai/ });
   await expect(tugas).toContainText(String(ada.tugasBelum));
   await expect(tugas).toHaveAttribute('href', '/tugas');
@@ -367,7 +367,7 @@ test('navigasi bawah menandai halaman aktif dan Lainnya membuka daftar halaman y
   await expect(page.getByRole('heading', { level: 1, name: 'Lainnya' })).toBeVisible();
 
   const baris = page.locator('main .daftar-baris a');
-  await expect(baris).toHaveCount(4);
+  await expect(baris).toHaveCount(3);
   for (const a of await baris.all()) {
     const href = await a.getAttribute('href');
     expect((await page.request.get(href!, { maxRedirects: 0 })).status()).toBe(200);

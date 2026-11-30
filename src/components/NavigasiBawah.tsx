@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { DotsThreeCircle, House, ListChecks, Storefront } from '@phosphor-icons/react';
+import { DotsThreeCircle, House, ListChecks, Storefront, Wallet } from '@phosphor-icons/react';
 import type { Icon } from '@phosphor-icons/react';
 
 type Item = { href: string; label: string; ikon: Icon; awalan: string[] };
 
-// Uang (Wallet) ditambahkan di Task 10. Sampai itu, /kontribusi tidak punya item aktif.
 const ITEM: Item[] = [
   { href: '/', label: 'Beranda', ikon: House, awalan: [] },
   { href: '/vendor', label: 'Vendor', ikon: Storefront, awalan: ['/vendor', '/komparasi'] },
   { href: '/tugas', label: 'Tugas', ikon: ListChecks, awalan: ['/tugas'] },
+  { href: '/uang', label: 'Uang', ikon: Wallet, awalan: ['/uang', '/kontribusi'] },
   { href: '/lainnya', label: 'Lainnya', ikon: DotsThreeCircle, awalan: ['/lainnya', '/acara', '/share', '/pengaturan'] },
 ];
 

@@ -44,9 +44,11 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
       await page.goto(`/komparasi/${id.Venue}`);
       await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
-      await page.goto('/lainnya');
-      await page.getByRole('link', { name: /^Kontribusi/ }).click();
+      await page.goto('/uang');
+      await expect(nav.getByRole('link', { name: 'Uang' })).toHaveAttribute('aria-current', 'page');
+      await page.getByRole('link', { name: 'Kontribusi' }).click();
       await expect(page).toHaveURL(/\/kontribusi$/);
+      await expect(nav.getByRole('link', { name: 'Uang' })).toHaveAttribute('aria-current', 'page');
     });
 
     test('login: pesan galat dan tombol Google berganti label', async ({ browser }) => {

@@ -65,7 +65,7 @@ Garis tipis ganda berwarna `--primary` sebagai pemisah di bawah judul halaman, m
 - Layar HP dirancang lebih dulu. Komparasi di HP butuh cara khusus supaya tetap terbaca, misalnya kolom Komponen yang menempel di kiri saat digeser.
 - Satu titik fokus per layar. Di dashboard titik fokusnya kelompok Terlambat.
 - Keputusan visual yang belum ada di file ini (radius, jarak, bayangan) dicatat di sini beserta alasannya saat dibuat.
-- Navigasi bawah: bar tetap di bawah layar dengan latar `--bg` dan garis atas `--garis`. Tiap item berisi ikon Phosphor 24px di atas label 0.75rem. Halaman aktif ditandai ikon `fill`, garis atas 3px `--primary`, dan huruf tebal, jadi tidak hanya dibedakan warna. Tinggi item 56px supaya mudah diketuk dengan jempol. Sementara berisi 4 item (Beranda, Vendor, Tugas, Lainnya), Uang menyusul di Task 10. Lainnya membuka halaman `/lainnya` (daftar Acara, Kontribusi, Share Link, Pengaturan), bukan menu popup. Komparasi dihitung aktif di Vendor, Acara, Share Link, dan Pengaturan di Lainnya.
+- Navigasi bawah: bar tetap di bawah layar dengan latar `--bg` dan garis atas `--garis`. Tiap item berisi ikon Phosphor 24px di atas label 0.75rem. Halaman aktif ditandai ikon `fill`, garis atas 3px `--primary`, dan huruf tebal, jadi tidak hanya dibedakan warna. Tinggi item 56px supaya mudah diketuk dengan jempol. Berisi 5 item (Beranda, Vendor, Tugas, Uang, Lainnya). Uang aktif di `/uang` dan `/kontribusi`. Lainnya membuka halaman `/lainnya` (daftar Acara, Share Link, Pengaturan), bukan menu popup. Komparasi dihitung aktif di Vendor, Acara, Share Link, dan Pengaturan di Lainnya.
 - Dashboard: kelompok Terlambat diberi bingkai 2px `--primary` dan judul lebih besar sebagai satu-satunya titik fokus. Kelompok lain memakai gaya `bagian` biasa.
 - Halaman Pembaca (`/s/[token]`, class `.halaman-pembaca`): lebar isi maksimal 720px, sama dengan shell Editor (`.isi-utama`), dengan padding 1rem di kiri dan kanan supaya tetap pas di 375px. Tanpa navigasi bawah dan tanpa link ke halaman Editor. Wordmark "Rendy & Dinar" menjadi judul halaman dengan motif garis ganda, label Share Link di bawahnya. Kartu dan status memakai gaya yang sama dengan halaman Editor.
 - Halaman 404 (`src/app/not-found.tsx`, class `.halaman-mandiri`): ukuran sama dengan `.halaman-pembaca`, tanpa navigasi bawah. Wordmark "Rendy & Dinar" sebagai judul, lalu tampilan kosong dengan link "Kembali ke dashboard".
@@ -157,7 +157,7 @@ Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item
 | `width: 100%`, `max-width: 720px`, `max-height: 90dvh`, `margin: auto auto 0` | `.dialog` (sheet) | Sheet menempel di bawah dan memenuhi lebar di HP, tidak melebar di laptop. Tingginya dibatasi 90dvh supaya isi bisa digulir saat keyboard HP terbuka |
 | `padding-bottom: calc(1.25rem + env(safe-area-inset-bottom))` | `.dialog` (sheet) | Tombol terakhir tidak tertutup indikator home iPhone |
 | `animation: sheet-masuk 200ms ease-out` (`translateY(100%)` ke `0`), mati di `prefers-reduced-motion` | `.dialog[open]` (sheet) | Satu-satunya animasi non-hover. Menunjukkan sheet datang dari bawah, selaras MOTION 1. Penutupan tanpa animasi supaya fokus langsung kembali |
-| Grid 5 kolom sama lebar | Navigasi bawah | Empat halaman utama ditambah Lainnya |
+| Grid 5 kolom sama lebar | Navigasi bawah | Empat halaman utama (Beranda, Vendor, Tugas, Uang) ditambah Lainnya |
 | Breakpoint `560px` | Filter Vendor dan pilih kategori menjadi satu baris. Filter Tugas (`.filter-empat`: PIC, Acara, Vendor, Status) menjadi dua kolom, dengan "Terapkan" di baris sendiri rata kiri | Di bawah 560px filter ditumpuk satu kolom supaya tidak ada scroll horizontal. Empat pilihan plus tombol terlalu sempit dalam satu baris 720px |
 | Breakpoint `359px` | Ukuran huruf navigasi bawah | Lihat ukuran huruf |
 | Sel `min-width: 11rem`, kolom label `6.5rem` menempel (`position: sticky`) | Tabel Komparasi di dalam `.tabel-geser` (`overflow-x: auto`) | Hanya tabel yang bisa digeser, halaman tidak ikut melebar, dan nama Komponen tetap terlihat |
@@ -175,6 +175,14 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.label-kecil`: `0.875rem`, `--teks-lembut` | Keterangan di bawah atau di samping nominal dan judul | Hierarki kedua setelah nominal |
 | `.daftar-baris`: pemisah `1px --garis-tipis` | Baris di dalam satu kartu | Baris dipisah tanpa menggandakan bingkai kartu |
 | `.chip`: `0.875rem`, 600, padding `0.125rem 0.625rem` | Status di `StatusLabel` dan `StatusPaketLabel` | Pil kecil yang tetap memuat label teks, jadi status tidak hanya dibedakan warna |
+
+### Halaman Uang
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.ringkasan-uang`: `.kartu` berisi `dl` tiga baris, gap `0.5rem`, label kiri dan nominal kanan (membungkus di 375px) | Total kontrak, Sudah dibayar, Sisa tagihan | Tiga angka sejajar mudah dibandingkan, hanya Sisa tagihan memakai `.nominal-besar` sebagai titik baca utama |
+| Baris pembayaran memakai kelas `.kartu-agenda` | Daftar Terjadwal dan Dibayar di `/uang` | Struktur sama dengan kartu agenda Beranda, jadi tidak ada nilai visual baru |
+| Total per Pihak memakai `.nominal-besar` | Ringkasan `<details>` di Kontribusi | Angka per Pihak jadi titik baca utama, selaras kartu lain |
 
 ### Lainnya, Beranda, dan kartu agenda
 

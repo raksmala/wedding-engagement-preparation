@@ -1332,3 +1332,23 @@ details[open] > summary::after {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* Halaman Uang: kartu ringkasan tiga baris, Sisa tagihan memakai .nominal-besar. */
+.ringkasan-uang dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.ringkasan-uang dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.ringkasan-uang dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
