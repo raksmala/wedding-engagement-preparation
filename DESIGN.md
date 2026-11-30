@@ -172,6 +172,15 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | `.daftar-baris`: pemisah `1px --garis-tipis` | Baris di dalam satu kartu | Baris dipisah tanpa menggandakan bingkai kartu |
 | `.chip`: `0.875rem`, 600, padding `0.125rem 0.625rem` | Status di `StatusLabel` dan `StatusPaketLabel` | Pil kecil yang tetap memuat label teks, jadi status tidak hanya dibedakan warna |
 
+### Kepala halaman, tab, dan chip filter
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| Kepala halaman: `h1` `2rem`, garis ganda `1px --primary` | `KepalaHalaman` | Motif identitas sama dengan `JudulHalaman`, jadi ganti komponen tidak mengubah tampilan |
+| Kotak link kembali dan aksi minimal `44x44px` | `KepalaHalaman` | Tap target minimal. Label aksi (`.sr-saja`) disembunyikan secara visual di bawah 400px supaya judul tidak terdesak, tetap terbaca screen reader |
+| Garis bawah tab aktif `3px --primary` | `Tab` | Penanda aktif tidak hanya warna: ada latar `--kartu`, teks tebal, dan garis |
+| Chip filter tinggi `44px`, aktif tebal dan bergaris bawah | `ChipFilter` | Tap target 44px. Aktif tetap terbaca tanpa warna |
+
 ### Status
 
 | Warna | Status |

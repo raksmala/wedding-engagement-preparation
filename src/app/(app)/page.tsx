@@ -1,4 +1,4 @@
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { createClient } from '@/lib/supabase/server';
 import { hariIniJakarta, kelompokJatuhTempo } from '@/lib/tanggal';
@@ -41,7 +41,7 @@ export default async function DashboardPage() {
   if (vendor.data.length === 0 && (tugas.count ?? 0) === 0) {
     return (
       <>
-        <JudulHalaman judul="Dashboard" />
+        <KepalaHalaman judul="Dashboard" />
         <Kosong
           pesan="Belum ada jadwal yang perlu dikerjakan. Mulai dengan mencatat vendor pertama."
           aksi={{ label: 'Tambah vendor', href: '/vendor/baru' }}
@@ -80,7 +80,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <JudulHalaman judul="Dashboard" />
+      <KepalaHalaman judul="Dashboard" />
       {KELOMPOK.map(({ kunci, judul, kosong }) => {
         const isi = grup[kunci];
         const idJudul = `kelompok-${kunci}`;
