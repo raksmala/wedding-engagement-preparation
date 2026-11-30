@@ -3,7 +3,8 @@
 // Lalu setiap tombol pembuka (bukan submit, bukan aksi yang mengubah data) ditekan Enter di halaman segar:
 // fokus harus masuk ke sheet, Escape harus menutup, dan fokus harus kembali ke pembukanya.
 // NON-MUTATING: tidak ada form dikirim, tidak ada konfirmasi hapus, dan semua request tulis ke app
-// atau Supabase (selain GET/HEAD) dibatalkan oleh route guard. Data asli di DB dev tidak tersentuh.
+// atau Supabase (selain GET/HEAD/OPTIONS, di semua host) dibatalkan oleh route guard, yang diuji dulu
+// sebelum penyisiran dimulai. Data asli di DB dev tidak tersentuh.
 // Hasil ditulis ke test-results/klik.json dan test-results/klik.md.
 import fs from 'node:fs';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
@@ -28,6 +29,7 @@ type Lembar = {
   escapeMenutup: boolean | null;
   fokusKembali: boolean | null;
   efekLain?: string;
+  judulSheet?: string;
 };
 type HasilHalaman = {
   path: string;
@@ -38,22 +40,37 @@ type HasilHalaman = {
   galat: string[];
 };
 const hasil: HasilHalaman[] = [];
+
+// Penjaga: semua request selain GET, HEAD, OPTIONS dibatalkan di semua host, kecuali yang cocok dengan
+// IZIN_TULIS. Daftar izin sengaja kosong: sesi cukup pendek, jadi refresh token tidak dibutuhkan. Kalau
+// suatu hari dibutuhkan, tambahkan pola yang persis (misalnya refresh token Supabase) beserta alasannya.
+const IZIN_TULIS: RegExp[] = [];
 let tulisDiblokir = 0;
 
-// Request tulis ke app dan Supabase dibatalkan, jadi tidak mungkin ada data yang berubah.
 async function pasangPenjaga(context: BrowserContext) {
   await context.route('**/*', (r) => {
     const req = r.request();
     const m = req.method();
     if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return r.continue();
-    const u = new URL(req.url());
-    const tulis = u.hostname === 'localhost' || /\/(rest|storage)\/v1\//.test(u.pathname);
-    if (tulis) {
-      tulisDiblokir++;
-      return r.abort('blockedbyclient');
-    }
-    return r.continue();
+    if (IZIN_TULIS.some((p) => p.test(req.url()))) return r.continue();
+    tulisDiblokir++;
+    return r.abort('blockedbyclient');
   });
+}
+
+// Uji mandiri penjaga sebelum penyisiran: POST ke localhost dan ke host Supabase palsu harus gagal
+// dan terhitung diblokir. Kalau salah satunya lolos, seluruh run dibatalkan sebelum menyentuh halaman.
+async function pastikanPenjaga(context: BrowserContext) {
+  const page = await context.newPage();
+  await page.goto('/login');
+  const awal = tulisDiblokir;
+  const hasil = await page.evaluate(async () => {
+    const coba = (url: string) => fetch(url, { method: 'POST', mode: 'no-cors', body: 'x' }).then(() => 'lolos', () => 'diblokir');
+    return [await coba('/api/uji-penjaga-klik'), await coba('https://uji-penjaga.supabase.co/rest/v1/pembayaran')];
+  });
+  await page.close();
+  expect(hasil, 'penjaga request tulis harus memblokir POST ke localhost dan host lain').toEqual(['diblokir', 'diblokir']);
+  expect(tulisDiblokir - awal).toBe(2);
 }
 
 const labelEl = `(el) => {
@@ -69,12 +86,13 @@ async function fokusSaatIni(page: Page) {
     const label = (${labelEl})(el);
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    const garis = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && s.outlineColor !== 'rgba(0, 0, 0, 0)';
+    // Sesuai :focus-visible di globals.css: outline 2px solid var(--primary) = rgb(128, 23, 44).
+    const garis = s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2 && s.outlineColor === 'rgb(128, 23, 44)';
     return {
       label,
       kunci: label + '|' + Math.round(r.top + window.scrollY) + '|' + Math.round(r.left),
-      cincin: garis || s.boxShadow !== 'none',
-      gaya: garis ? 'outline ' + s.outlineWidth + ' ' + s.outlineColor : s.boxShadow !== 'none' ? 'box-shadow' : 'tidak ada',
+      cincin: garis,
+      gaya: 'outline ' + s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineColor,
       tag: el.tagName.toLowerCase(),
       tipe: el.getAttribute('type') || '',
       dalamDialog: !!el.closest('dialog'),
@@ -97,13 +115,37 @@ async function bukaSegar(page: Page, path: string) {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 
+// Satu-satunya pengecualian 404 dari origin app: dokumen halaman "tidak ditemukan" yang memang disengaja,
+// yaitu rute uji /halaman-yang-tidak-ada dan id nol (00000000-...). Sumber daya lain tidak boleh 4xx.
+function SENGAJA_404(url: string, path: string) {
+  const u = new URL(url);
+  return u.pathname === new URL(path, 'http://x').pathname && /tidak-ada|00000000/.test(path);
+}
+
 async function periksaHalaman(page: Page, path: string, viewport: NamaViewport): Promise<HasilHalaman> {
   const galat: string[] = [];
+  const asal = new URL(page.url() === 'about:blank' ? 'http://localhost:3000' : page.url()).origin;
   const dengar = (m: import('@playwright/test').ConsoleMessage) => {
-    // Request tulis yang sengaja dibatalkan penjaga bukan temuan.
-    if (m.type() === 'error' && !/ERR_BLOCKED_BY_CLIENT|Failed to load resource/.test(m.text())) galat.push(m.text().slice(0, 200));
+    // Pesan generik "Failed to load resource" tidak memuat URL, jadi dinilai lewat event response di bawah.
+    if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) galat.push(m.text().slice(0, 200));
+  };
+  const jawab = (r: import('@playwright/test').Response) => {
+    const st = r.status();
+    const u = new URL(r.url());
+    const info = `HTTP ${st} ${u.origin === asal ? '' : u.origin}${u.pathname}`;
+    if (st >= 500) return galat.push(info);
+    if (st >= 400 && u.origin === asal && !SENGAJA_404(r.url(), path)) galat.push(info);
+  };
+  const gagal = (r: import('@playwright/test').Request) => {
+    // Pembatalan oleh penjaga request tulis adalah perilaku yang diharapkan.
+    if (r.failure()?.errorText.includes('BLOCKED_BY_CLIENT')) return;
+    // Next membatalkan prefetch dan RSC yang ditinggalkan saat navigasi.
+    if (r.failure()?.errorText.includes('ERR_ABORTED')) return;
+    galat.push(`request gagal ${new URL(r.url()).pathname}: ${r.failure()?.errorText}`);
   };
   page.on('console', dengar);
+  page.on('response', jawab);
+  page.on('requestfailed', gagal);
   page.on('pageerror', (e) => galat.push(e.message.slice(0, 200)));
   page.on('dialog', (d) => void d.dismiss());
 
@@ -171,6 +213,7 @@ async function periksaHalaman(page: Page, path: string, viewport: NamaViewport):
       continue;
     }
     const masuk = await fokusSaatIni(page);
+    const judulSheet = (await page.locator('dialog[open] h2').first().innerText()).trim();
     // Tab beberapa kali: fokus tidak boleh keluar dari sheet (showModal membuat sisa halaman inert).
     let terjebak = true;
     for (let i = 0; i < 6; i++) {
@@ -186,6 +229,7 @@ async function periksaHalaman(page: Page, path: string, viewport: NamaViewport):
     lembar.push({
       pembuka: k.label,
       dibuka: true,
+      judulSheet,
       fokusMasuk: masuk && masuk.dalamDialog ? masuk.label : null,
       fokusTerjebak: terjebak,
       escapeMenutup: tertutup,
@@ -193,6 +237,8 @@ async function periksaHalaman(page: Page, path: string, viewport: NamaViewport):
     });
   }
   page.off('console', dengar);
+  page.off('response', jawab);
+  page.off('requestfailed', gagal);
   return { path, viewport, judul, henti, lembar, galat };
 }
 
@@ -236,8 +282,10 @@ for (const viewport of Object.keys(VIEWPORT) as NamaViewport[]) {
     await masukSebagaiEditor(awal, EMAIL);
     await awal.close();
     await pasangPenjaga(masuk);
+    await pastikanPenjaga(masuk);
     const tamu = await browser.newContext({ viewport: VIEWPORT[viewport] });
     await pasangPenjaga(tamu);
+    await pastikanPenjaga(tamu);
     for (const r of rute()) {
       const page = r.publik ? await tamu.newPage() : await masuk.newPage();
       hasil.push(await periksaHalaman(page, r.path, viewport));
@@ -248,12 +296,44 @@ for (const viewport of Object.keys(VIEWPORT) as NamaViewport[]) {
   });
 }
 
+// Pembuka yang boleh tidak membuka sheet, disebut eksplisit: ringkasan details, dan dua tombol di tab
+// Kontrak yang membuka form inline (fokus dan Batal-nya dites di bawah).
+function bolehBukanSheet(l: Lembar) {
+  return l.pembuka.startsWith('summary ') || (/Ubah harga per acara|Ubah data kontrak/.test(l.pembuka) && !!l.efekLain?.includes('form inline muncul'));
+}
+
+// Judul sheet yang wajib terbuka sedikitnya sekali per viewport. Datanya dari seed(), jadi tidak
+// bergantung pada isi DB dev. Menjaga lantai: pembuka yang berhenti membuka sheet membuat test gagal.
+const SHEET_WAJIB = [
+  'Tandai dibayar',
+  'Ubah status',
+  'Tambah pembayaran',
+  'Catat kontak',
+  'Buat follow-up',
+  'Tambah tugas',
+  'Ubah tugas',
+  'Buat link',
+  'Tambah pihak',
+  'Tambah kategori',
+  'Tambah komponen',
+  /^Ubah nama /,
+];
+
 test('keyboard: fokus terlihat dan sheet menjaga fokus di semua rute', () => {
+  // Tanpa penyisiran (misalnya test ini dijalankan sendirian lewat --grep) tidak boleh lolos kosong.
+  expect(hasil.length, 'penyisiran belum berjalan; jalankan bersama test klik keyboard').toBe(rute().length * 2);
   const temuan: string[] = [];
+  for (const v of Object.keys(VIEWPORT)) {
+    const judul = hasil.filter((h) => h.viewport === v).flatMap((h) => h.lembar.filter((l) => l.dibuka).map((l) => l.judulSheet ?? ''));
+    for (const w of SHEET_WAJIB) {
+      if (!judul.some((j) => (typeof w === 'string' ? j === w : w.test(j)))) temuan.push(`${v}: tidak ada sheet "${w}" yang terbuka`);
+    }
+  }
   for (const h of hasil) {
-    for (const x of h.henti) if (!x.cincin) temuan.push(`${h.viewport} ${h.path}: tanpa cincin fokus pada ${x.elemen}`);
+    for (const x of h.henti) if (!x.cincin) temuan.push(`${h.viewport} ${h.path}: tanpa cincin fokus (${x.gaya}) pada ${x.elemen}`);
     for (const l of h.lembar) {
       if (!l.dibuka) {
+        if (!bolehBukanSheet(l)) temuan.push(`${h.viewport} ${h.path}: pembuka ${l.pembuka} tidak membuka sheet (${l.efekLain})`);
         // Form inline yang menggantikan tombolnya tidak boleh membuang fokus keyboard ke body.
         if (l.efekLain?.includes('fokus kembali ke pembuka: false')) temuan.push(`${h.viewport} ${h.path}: fokus tidak kembali setelah Batal pada ${l.pembuka}`);
         if (l.efekLain?.includes('form inline muncul') && l.efekLain.includes('fokus hilang')) temuan.push(`${h.viewport} ${h.path}: fokus hilang setelah Enter pada ${l.pembuka}`);
@@ -264,7 +344,7 @@ test('keyboard: fokus terlihat dan sheet menjaga fokus di semua rute', () => {
       if (!l.escapeMenutup) temuan.push(`${h.viewport} ${h.path}: Escape tidak menutup sheet ${l.pembuka}`);
       if (!l.fokusKembali) temuan.push(`${h.viewport} ${h.path}: fokus tidak kembali ke ${l.pembuka}`);
     }
-    for (const g of h.galat) temuan.push(`${h.viewport} ${h.path}: console error ${g}`);
+    for (const g of h.galat) temuan.push(`${h.viewport} ${h.path}: ${g}`);
   }
   expect(temuan, temuan.join('\n')).toEqual([]);
 });
