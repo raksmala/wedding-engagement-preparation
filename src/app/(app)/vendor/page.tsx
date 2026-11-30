@@ -4,7 +4,7 @@ import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { LABEL_STATUS_VENDOR, StatusLabel, type StatusVendor } from '@/components/StatusLabel';
 import { embedSatu } from '@/lib/embed';
-import { hrefFilter } from '@/lib/filterUrl';
+import { bacaPilihan, hrefFilter } from '@/lib/filterUrl';
 import { createClient } from '@/lib/supabase/server';
 import { TabVendor } from './TabVendor';
 
@@ -25,7 +25,7 @@ export default async function VendorPage({
   const acaraParam = satu(sp.acara);
 
   const kategoriId = kategoriParam && UUID.test(kategoriParam) ? kategoriParam : '';
-  const status = statusParam && statusParam in LABEL_STATUS_VENDOR ? (statusParam as StatusVendor) : '';
+  const status = bacaPilihan(statusParam, Object.keys(LABEL_STATUS_VENDOR) as StatusVendor[], '');
   const acaraId = acaraParam && UUID.test(acaraParam) ? acaraParam : '';
   const adaFilter = !!(kategoriId || status || acaraId);
 

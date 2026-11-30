@@ -12,6 +12,8 @@ async function bersihkanVendor() {
   const { error: e2 } = await editor.from('vendor').delete().like('nama', 'Vendor Uji %');
   if (e2) throw e2;
   await hapusDataUji();
+  const { error: e3 } = await editor.from('acara').delete().like('nama', 'Uji %');
+  if (e3) throw e3;
 }
 
 function kartu(page: Page, nama: string) {
@@ -117,6 +119,24 @@ test('filter tidak dikenal jatuh ke Semua tanpa error', async ({ page }) => {
   await expect(chipStatus(page, 'Semua status')).toHaveAttribute('aria-current', 'true');
 });
 
+test('status berupa kunci prototype jatuh ke Semua status tanpa error', async ({ page }) => {
+  for (const nilai of ['constructor', 'toString', '__proto__']) {
+    await page.goto(`/vendor?status=${nilai}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Vendor' })).toBeVisible();
+    await expect(chipStatus(page, 'Semua status')).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByText('Gagal memuat vendor')).toHaveCount(0);
+  }
+});
+
+test('kombinasi filter tanpa hasil menampilkan tampilan kosong dengan aksi', async ({ page }) => {
+  const { data: a, error } = await editor.from('acara').insert({ nama: 'Uji Acara Kosong', jenis: 'lainnya' }).select('id').single();
+  if (error) throw error;
+  await page.goto(`/vendor?acara=${a.id}&status=booked`);
+  await expect(page.getByText('Tidak ada vendor yang cocok dengan filter ini.')).toBeVisible();
+  await page.getByRole('link', { name: 'Lihat semua vendor' }).click();
+  await expect(page).toHaveURL(/\/vendor$/);
+});
+
 test('tab Daftar aktif di /vendor', async ({ page }) => {
   await page.goto('/vendor');
   const tab = page.getByRole('navigation', { name: 'Bagian vendor' });
@@ -126,7 +146,7 @@ test('tab Daftar aktif di /vendor', async ({ page }) => {
 
 test('375px: nama vendor 60 karakter tanpa spasi pecah baris di dalam kartu', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const nama = 'Uji ' + 'X'.repeat(56);
+  const nama = 'Uji ' + 'X'.repeat(56); // dibersihkan oleh bersihkanVendor (hapusDataUji) di beforeEach dan afterAll
   const { data: k } = await editor.from('kategori_vendor').select('id').eq('nama', 'Venue').single();
   const { error } = await editor.from('vendor').insert({ nama, kategori_vendor_id: k!.id });
   if (error) throw error;
