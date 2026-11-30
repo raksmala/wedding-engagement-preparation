@@ -66,12 +66,12 @@ async function filterTugas(page: Page, o: { pic?: string; acara?: string; vendor
 
 test('log kontak whatsapp dan follow-up untuk Dinar tampil di halaman tugas', async ({ page }) => {
   const vendorId = await vendorFoto();
-  await page.goto(`/vendor/${vendorId}`);
+  await page.goto(`/vendor/${vendorId}?tab=log`);
 
   const seksi = logKontak(page);
   await expect(seksi.getByText('Belum ada log kontak.')).toBeVisible();
-  await seksi.getByRole('button', { name: 'Tambah log kontak' }).click();
-  const form = page.getByRole('form', { name: 'Form log kontak' });
+  await seksi.getByRole('button', { name: 'Catat kontak' }).click();
+  const form = page.getByRole('dialog', { name: 'Catat kontak' }).getByRole('form', { name: 'Form log kontak' });
   await form.getByLabel('Saluran').selectOption({ label: 'WhatsApp' });
   await form.getByLabel('Isi').fill('Minta revisi pricelist');
   await form.getByRole('button', { name: 'Simpan log kontak' }).click();
@@ -80,7 +80,7 @@ test('log kontak whatsapp dan follow-up untuk Dinar tampil di halaman tugas', as
   const log = seksi.getByRole('listitem').filter({ hasText: 'Minta revisi pricelist' });
   await expect(log).toContainText('WhatsApp');
   await log.getByRole('button', { name: 'Buat follow-up' }).click();
-  const fu = page.getByRole('form', { name: 'Form follow-up' });
+  const fu = page.getByRole('dialog', { name: 'Buat follow-up' }).getByRole('form', { name: 'Form follow-up' });
   await fu.getByLabel('Judul').fill('Uji Cek revisi pricelist Foto A');
   await fu.getByLabel('Jatuh tempo').fill('2026-12-01');
   await fu.getByLabel('PIC').selectOption({ label: 'Dinar' });

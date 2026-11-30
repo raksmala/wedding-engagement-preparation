@@ -75,7 +75,7 @@ async function siapkanKomponen(page: Page) {
 
 async function isiPaketGold(page: Page, urlVendor: string) {
   await page.goto(urlVendor);
-  await page.getByRole('link', { name: 'Tambah paket' }).click();
+  await page.locator('#isi-tab').getByRole('link', { name: 'Tambah paket' }).click();
   await page.getByLabel('Nama paket').fill('Uji Gold');
   await page.getByLabel('Harga').fill('8.500.000');
   await page.getByLabel('Uji Durasi').fill('8');

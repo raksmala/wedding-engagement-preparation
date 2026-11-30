@@ -363,8 +363,7 @@ a.tombol-utama {
   font-weight: 600;
 }
 
-.filter select,
-.ubah-status select {
+.filter select {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
@@ -374,18 +373,6 @@ a.tombol-utama {
   color: var(--teks);
   font: inherit;
   font-weight: 400;
-}
-
-.ubah-status {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-}
-
-.ubah-status label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
 }
 
 .rincian {
@@ -1262,4 +1249,45 @@ details[open] > summary::after {
 
 .langkah-perhatian {
   border: 2px solid var(--primary);
+}
+
+/* Detail vendor: baris status, baris tombol, dan kotak Kontak dan catatan. */
+.baris-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.baris-status .label-kecil {
+  overflow-wrap: anywhere;
+}
+
+.baris-aksi-vendor {
+  margin: 0 0 1rem;
+}
+
+.baris-aksi-vendor a svg {
+  margin-right: 0.5rem;
+}
+
+.langkah-berikutnya {
+  margin: 0 0 1rem;
+}
+
+.kontak-catatan {
+  margin: 0 0 1.5rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.kontak-catatan > .rincian,
+.kontak-catatan > p {
+  margin: 0 0 1rem;
+}
+
+.kontak-catatan dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

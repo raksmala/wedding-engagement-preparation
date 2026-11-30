@@ -161,6 +161,7 @@ test('vendor satu acara: pilih paket menjadikannya Booked dan paket lain Tidak d
   await page.goto('/vendor');
   await page.getByRole('link', { name: 'Uji Foto A', exact: true }).click();
   await expect(page.getByTestId('status-vendor')).toHaveText('Booked');
+  await page.getByRole('navigation', { name: 'Bagian vendor ini' }).getByRole('link', { name: 'Paket' }).click();
   await page.getByRole('link', { name: 'Bandingkan paket di kategori ini' }).click();
   await expect(page).toHaveURL(new RegExp(`/komparasi/${kategoriId}$`));
 });

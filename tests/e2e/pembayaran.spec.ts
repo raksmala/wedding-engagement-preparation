@@ -69,7 +69,7 @@ async function vendorBooked(nama = 'Uji Venue Bayar', harga = 8500000): Promise<
   if (e3) throw e3;
   const { error: e4 } = await editor.rpc('pilih_paket', { p_paket_id: paket.id });
   if (e4) throw e4;
-  return `/vendor/${data.id}`;
+  return `/vendor/${data.id}?tab=kontrak`;
 }
 
 const kontrak = (page: Page) => page.getByRole('region', { name: 'Kontrak' });
@@ -81,13 +81,15 @@ async function tambahPembayaran(
   o: { jenis: string; nominal: string; status: 'Terjadwal' | 'Dibayar'; jatuhTempo?: string; pihak?: string },
 ) {
   await pembayaran(page).getByRole('button', { name: 'Tambah pembayaran' }).click();
-  const form = page.getByRole('form', { name: 'Form pembayaran' });
+  const sheet = page.getByRole('dialog', { name: 'Tambah pembayaran' });
+  const form = sheet.getByRole('form', { name: 'Form pembayaran' });
   await form.getByLabel('Jenis').selectOption({ label: o.jenis });
   await form.getByLabel('Nominal').fill(o.nominal);
   await form.getByLabel('Status').selectOption({ label: o.status });
   if (o.jatuhTempo) await form.getByLabel('Jatuh tempo').fill(o.jatuhTempo);
   if (o.pihak) await form.getByLabel('Dibayar oleh').selectOption({ label: o.pihak });
   await form.getByRole('button', { name: 'Simpan pembayaran' }).click();
+  await expect(sheet).toBeHidden();
   await expect(form).toHaveCount(0);
 }
 
@@ -128,7 +130,7 @@ test('DP dibayar, pelunasan dijadwalkan lalu ditandai dibayar, kelebihan bayar, 
   await expect(kontrak(page).getByText('Belum lunas')).toBeVisible();
 
   await pelunasan.getByRole('button', { name: /Tandai dibayar/ }).click();
-  const form = page.getByRole('form', { name: 'Form tandai dibayar' });
+  const form = page.getByRole('dialog', { name: 'Tandai dibayar' }).getByRole('form', { name: 'Form tandai dibayar' });
   await expect(form.getByLabel('Tanggal bayar')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
   await expect(form.getByLabel('Dibayar oleh')).toHaveValue('');
   await form.getByLabel('Dibayar oleh').selectOption({ label: 'Keluarga Wanita' });
@@ -160,7 +162,7 @@ test('tandai dibayar tanpa memilih pihak menampilkan pesan', async ({ page }) =>
   await page.goto(url);
   await tambahPembayaran(page, { jenis: 'DP', nominal: '1.000.000', status: 'Terjadwal', jatuhTempo: '2026-12-01' });
   await baris(page, 'DP').getByRole('button', { name: /Tandai dibayar/ }).click();
-  const form = page.getByRole('form', { name: 'Form tandai dibayar' });
+  const form = page.getByRole('dialog', { name: 'Tandai dibayar' }).getByRole('form', { name: 'Form tandai dibayar' });
   await form.getByRole('button', { name: 'Simpan' }).click();
   await expect(form.getByText('Pilih siapa yang membayar')).toBeVisible();
   await expect(baris(page, 'DP')).toContainText('Terjadwal');
@@ -234,8 +236,11 @@ test('kontrak manual untuk vendor tanpa paket, minimal satu alokasi', async ({ p
   if (e2) throw e2;
 
   await page.goto(`/vendor/${data.id}`);
+  await expect(page.getByRole('navigation', { name: 'Bagian vendor ini' }).getByRole('link', { name: 'Paket' })).toHaveAttribute('aria-current', 'page');
+  await page.goto(`/vendor/${data.id}?tab=kontrak`);
+  await expect(kontrak(page).getByText('Belum ada kontrak. Pilih paket di Komparasi, atau catat kontrak langsung.')).toBeVisible();
   await kontrak(page).getByRole('button', { name: 'Buat kontrak' }).click();
-  const form = page.getByRole('form', { name: 'Form buat kontrak' });
+  const form = page.getByRole('dialog', { name: 'Buat kontrak' }).getByRole('form', { name: 'Form buat kontrak' });
   await form.getByRole('button', { name: 'Simpan kontrak' }).click();
   await expect(form.getByText('Isi harga untuk minimal satu acara.')).toBeVisible();
 
@@ -249,6 +254,59 @@ test('kontrak manual untuk vendor tanpa paket, minimal satu alokasi', async ({ p
   await expect(k).toContainText('1 Desember 2026');
   await expect(page.getByTestId('status-vendor')).toHaveText('Booked');
   await expect(k.getByText('Belum lunas')).toBeVisible();
+});
+
+test('vendor ber-kontrak membuka tab Kontrak & Bayar, nilai tab tidak dikenal jatuh ke default', async ({ page }) => {
+  const url = (await vendorBooked()).replace('?tab=kontrak', '');
+  const tab = page.getByRole('navigation', { name: 'Bagian vendor ini' });
+  for (const alamat of [url, `${url}?tab=xyz`]) {
+    await page.goto(alamat);
+    await expect(tab.getByRole('link', { name: 'Kontrak & Bayar' })).toHaveAttribute('aria-current', 'page');
+    await expect(kontrak(page)).toBeVisible();
+    await expect(page.locator('#isi-tab')).toBeVisible();
+    await expect(page.getByText('Gagal memuat')).toHaveCount(0);
+  }
+  await page.goto(`${url}?tab=paket`);
+  await expect(tab.getByRole('link', { name: 'Paket' })).toHaveAttribute('aria-current', 'page');
+  await expect(kontrak(page)).toHaveCount(0);
+});
+
+test('DP terlambat tampil di Langkah berikutnya dan Tandai dibayar membuka tab Kontrak', async ({ page }) => {
+  const url = await vendorBooked();
+  const vendorId = url.split('/').pop()!.split('?')[0];
+  const { data: k, error } = await editor.from('kontrak').select('id').eq('vendor_id', vendorId).single();
+  if (error) throw error;
+  const { error: e2 } = await editor
+    .from('pembayaran')
+    .insert({ kontrak_id: k.id, jenis: 'dp', nominal: 1000000, status: 'terjadwal', jatuh_tempo: '2020-01-01' });
+  if (e2) throw e2;
+
+  await page.goto(`/vendor/${vendorId}?tab=paket`);
+  const langkah = page.getByRole('region', { name: 'Langkah berikutnya' });
+  await expect(langkah).toContainText('DP Rp 1.000.000 terlambat');
+  await langkah.getByRole('link', { name: 'Tandai dibayar' }).click();
+  await expect(page).toHaveURL(/\?tab=kontrak/);
+  await expect(kontrak(page)).toBeVisible();
+});
+
+test('sheet Tambah pembayaran: fokus masuk, Escape dan Batal menutup lalu fokus kembali ke tombol', async ({ page }) => {
+  await page.goto(await vendorBooked());
+  const pemicu = pembayaran(page).getByRole('button', { name: 'Tambah pembayaran' });
+  const sheet = page.getByRole('dialog', { name: 'Tambah pembayaran' });
+  const fokusDiDalam = () =>
+    page.evaluate(() => document.querySelector('dialog[open]')?.contains(document.activeElement) ?? false);
+
+  await pemicu.click();
+  await expect(sheet).toBeVisible();
+  expect(await fokusDiDalam()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(pemicu).toBeFocused();
+
+  await pemicu.click();
+  await sheet.getByRole('button', { name: 'Batal' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(pemicu).toBeFocused();
 });
 
 test('lampiran kontrak dan bukti pembayaran bisa diunggah dan dihapus', async ({ page }) => {
@@ -301,6 +359,7 @@ test('layout 375px tanpa scroll horizontal dan tap target 44px', async ({ page }
   await cek();
   await pembayaran(page).getByRole('button', { name: 'Tambah pembayaran' }).click();
   await cek();
+  await page.keyboard.press('Escape');
   await kontrak(page).getByRole('button', { name: 'Ubah harga per acara' }).click();
   await cek();
   await page.goto('/kontribusi');

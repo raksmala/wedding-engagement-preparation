@@ -197,6 +197,15 @@ Ikon memakai Phosphor (`@phosphor-icons/react`, berat `regular`, versi aktif `fi
 | Garis bawah tab aktif `3px --primary` | `Tab` | Penanda aktif tidak hanya warna: ada latar `--kartu`, teks tebal, dan garis |
 | Chip filter tinggi `44px`, aktif tebal dan bergaris bawah | `ChipFilter` | Tap target 44px. Aktif tetap terbaca tanpa warna |
 
+### Detail Vendor
+
+| Nilai | Dipakai di | Alasan |
+|---|---|---|
+| `.baris-status`: flex wrap, gap `0.5rem 0.75rem`, margin bawah `1rem` | Chip status dan "Kategori · Acara" | Label panjang turun baris di 375px tanpa melebarkan halaman |
+| `.baris-aksi-vendor`: margin bawah `1rem`; ikon WhatsApp `20px` dengan jarak `0.5rem` ke label | Tombol Chat WhatsApp, Ubah, Ubah status | Ikon selalu disertai label teks dan `aria-hidden` |
+| `.kontak-catatan`: `details.kartu` tanpa padding vertikal, `summary` tinggi `44px` | Kontak dan catatan | Isi sekunder disembunyikan, ringkasan tetap bisa diketuk dan dioperasikan keyboard dengan cincin fokus 2px bawaan |
+| Margin bawah `1rem` pada `.langkah-berikutnya` | Kotak Langkah berikutnya | Jarak ke kotak berikutnya sama dengan baris di atasnya |
+
 ### Status
 
 | Warna | Status |

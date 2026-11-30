@@ -48,10 +48,10 @@ export async function SeksiKontrak({ vendorId, status }: { vendorId: string; sta
     const bisaBuat = status === 'booked' || status === 'survei_nego';
     return (
       <section aria-labelledby="judul-kontrak" className="bagian">
-        <h2 id="judul-kontrak">Kontrak</h2>
+        <h2 id="judul-kontrak" tabIndex={-1}>Kontrak</h2>
         {bisaBuat && acara.length > 0 ? (
           <>
-            <p>Belum ada kontrak. Pilih paket di halaman Komparasi, atau buat kontrak langsung.</p>
+            <p>Belum ada kontrak. Pilih paket di Komparasi, atau catat kontrak langsung.</p>
             <FormKontrak vendorId={vendorId} acara={acara} />
           </>
         ) : bisaBuat ? (
@@ -62,7 +62,7 @@ export async function SeksiKontrak({ vendorId, status }: { vendorId: string; sta
             </Link>
           </>
         ) : (
-          <p className="teks-lembut">Kontrak dibuat saat paket dipilih, atau saat status vendor menjadi Survei/Nego.</p>
+          <p className="teks-lembut">Kontrak bisa dicatat setelah vendor masuk Survei/Nego atau Booked.</p>
         )}
       </section>
     );
@@ -117,7 +117,7 @@ export async function SeksiKontrak({ vendorId, status }: { vendorId: string; sta
   return (
     <>
       <section aria-labelledby="judul-kontrak" className="bagian">
-        <h2 id="judul-kontrak">Kontrak</h2>
+        <h2 id="judul-kontrak" tabIndex={-1}>Kontrak</h2>
         <p data-testid="status-kontrak">
           <StatusLabel status={lunas ? 'lunas' : 'belum_lunas'} />
         </p>
@@ -188,7 +188,7 @@ export async function SeksiKontrak({ vendorId, status }: { vendorId: string; sta
       </section>
 
       <section aria-labelledby="judul-pembayaran" className="bagian">
-        <h2 id="judul-pembayaran">Pembayaran</h2>
+        <h2 id="judul-pembayaran" tabIndex={-1}>Pembayaran</h2>
         <DaftarPembayaran
           kontrakId={kontrak.id}
           baris={barisPembayaran}

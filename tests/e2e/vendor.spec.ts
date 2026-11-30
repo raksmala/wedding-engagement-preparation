@@ -144,6 +144,44 @@ test('kombinasi filter tanpa hasil menampilkan tampilan kosong dengan aksi', asy
   }
 });
 
+test('detail vendor: header, tab default Paket, tab tidak dikenal, dan Kontak dan catatan bisa dibuka', async ({ page }) => {
+  await tambahFotoA(page);
+  const awal = page.url();
+  await expect(page.getByRole('link', { name: 'Kembali ke daftar vendor' })).toHaveAttribute('href', '/vendor');
+  await expect(page.getByRole('link', { name: 'Ubah', exact: true })).toHaveAttribute('href', /\/vendor\/[0-9a-f-]{36}\/ubah$/);
+  await expect(page.getByRole('region', { name: 'Langkah berikutnya' })).toContainText('Belum ada paket');
+  const tab = page.getByRole('navigation', { name: 'Bagian vendor ini' });
+  for (const alamat of [awal, `${awal}?tab=xyz`]) {
+    await page.goto(alamat);
+    await expect(tab.getByRole('link', { name: 'Paket' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText('Gagal memuat')).toHaveCount(0);
+  }
+  await expect(page.getByText('Kontrak bisa dicatat setelah vendor masuk Survei/Nego atau Booked.')).toHaveCount(0);
+  await tab.getByRole('link', { name: 'Kontrak & Bayar' }).click();
+  await expect(page).toHaveURL(/\?tab=kontrak/);
+  await expect(page.getByText('Kontrak bisa dicatat setelah vendor masuk Survei/Nego atau Booked.')).toBeVisible();
+  await tab.getByRole('link', { name: 'Log' }).click();
+  await expect(page.getByRole('region', { name: 'Log Kontak' })).toBeVisible();
+
+  const ringkas = page.getByText('Kontak dan catatan');
+  await expect(page.getByText('6281234567890', { exact: true })).toBeHidden();
+  await ringkas.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('6281234567890', { exact: true })).toBeVisible();
+});
+
+test('sheet Ubah status: fokus masuk, Escape menutup dan fokus kembali ke tombol', async ({ page }) => {
+  await tambahFotoA(page);
+  const pemicu = page.getByRole('button', { name: 'Ubah status' });
+  const sheet = page.getByRole('dialog', { name: 'Ubah status' });
+  await pemicu.click();
+  await expect(sheet).toBeVisible();
+  expect(await page.evaluate(() => document.querySelector('dialog[open]')?.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(pemicu).toBeFocused();
+});
+
 test('tab Daftar aktif di /vendor', async ({ page }) => {
   await page.goto('/vendor');
   const tab = page.getByRole('navigation', { name: 'Bagian vendor' });
@@ -169,11 +207,15 @@ test('375px: nama vendor 60 karakter tanpa spasi pecah baris di dalam kartu', as
 
 test('mengubah status, termasuk Batal dari status mana saja', async ({ page }) => {
   await tambahFotoA(page);
-  await page.getByLabel('Ubah status').selectOption('survei_nego');
-  await page.getByRole('button', { name: 'Simpan status' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Ubah status' });
+  await page.getByRole('button', { name: 'Ubah status' }).click();
+  await sheet.getByRole('combobox', { name: /^Status/ }).selectOption('survei_nego');
+  await sheet.getByRole('button', { name: 'Simpan status' }).click();
+  await expect(sheet).toBeHidden();
   await expect(page.getByTestId('status-vendor')).toHaveText('Survei/Nego');
-  await page.getByLabel('Ubah status').selectOption('batal');
-  await page.getByRole('button', { name: 'Simpan status' }).click();
+  await page.getByRole('button', { name: 'Ubah status' }).click();
+  await sheet.getByRole('combobox', { name: /^Status/ }).selectOption('batal');
+  await sheet.getByRole('button', { name: 'Simpan status' }).click();
   await expect(page.getByTestId('status-vendor')).toHaveText('Batal');
 });
 
@@ -185,6 +227,7 @@ test('nomor WhatsApp tidak dikenali menampilkan petunjuk dan tersimpan apa adany
   await expect(page.getByText('Nomor WhatsApp tidak dikenali')).toBeVisible();
   await page.getByRole('button', { name: 'Simpan' }).click();
   await expect(page).toHaveURL(/\/vendor\/[0-9a-f-]{36}$/);
+  await page.getByText('Kontak dan catatan').click();
   await expect(page.getByText('abc')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chat WhatsApp' })).toHaveCount(0);
 });
