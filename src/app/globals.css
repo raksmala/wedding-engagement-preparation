@@ -221,13 +221,38 @@ a.tombol-utama {
 }
 
 .dialog {
-  width: min(92vw, 420px);
-  padding: 1.25rem;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
   border: 1px solid var(--primary);
-  border-radius: 12px;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
   background: var(--bg);
   color: var(--teks);
   box-shadow: 0 -2px 12px rgb(43 35 37 / 0.12);
+}
+
+.dialog[open] {
+  animation: sheet-masuk 200ms ease-out;
+}
+
+@keyframes sheet-masuk {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
 }
 
 .dialog::backdrop {
@@ -236,6 +261,36 @@ a.tombol-utama {
 
 .dialog h2 {
   margin: 0 0 0.5rem;
+}
+
+.lembar-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.lembar-kepala h2 {
+  margin: 0;
+}
+
+.lembar-tutup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--teks);
+  cursor: pointer;
+}
+
+.lembar-tutup:hover {
+  background: var(--surface);
 }
 
 .baris-tombol {

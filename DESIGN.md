@@ -151,7 +151,9 @@ Tebal huruf: `600` untuk label form, tombol, status, dan judul. `700` untuk item
 |---|---|---|
 | `max-width: 720px`, tengah | `.isi-utama`, `.halaman-pembaca`, `.halaman-mandiri`, isi navigasi bawah | Baris teks tidak terlalu panjang di laptop, dan isi navigasi sejajar dengan isi halaman |
 | `max-width: 480px` | Halaman login (inline style di `src/app/login/page.tsx`) | Halaman login hanya berisi satu tombol, jadi kolomnya lebih sempit |
-| `width: min(92vw, 420px)` | `.dialog` | Di 375px dialog menyisakan tepi, di laptop tidak melebar |
+| `width: 100%`, `max-width: 720px`, `max-height: 90dvh`, `margin: auto auto 0` | `.dialog` (sheet) | Sheet menempel di bawah dan memenuhi lebar di HP, tidak melebar di laptop. Tingginya dibatasi 90dvh supaya isi bisa digulir saat keyboard HP terbuka |
+| `padding-bottom: calc(1.25rem + env(safe-area-inset-bottom))` | `.dialog` (sheet) | Tombol terakhir tidak tertutup indikator home iPhone |
+| `animation: sheet-masuk 200ms ease-out` (`translateY(100%)` ke `0`), mati di `prefers-reduced-motion` | `.dialog[open]` (sheet) | Satu-satunya animasi non-hover. Menunjukkan sheet datang dari bawah, selaras MOTION 1. Penutupan tanpa animasi supaya fokus langsung kembali |
 | `min-width: 12rem` | `.menu-lainnya` | Label menu terpanjang ("Share Link", "Pengaturan") muat dalam satu baris |
 | Grid 5 kolom sama lebar | Navigasi bawah | Empat halaman utama ditambah Lainnya |
 | Breakpoint `560px` | Filter Vendor dan pilih kategori menjadi satu baris. Filter Tugas (`.filter-empat`: PIC, Acara, Vendor, Status) menjadi dua kolom, dengan "Terapkan" di baris sendiri rata kiri | Di bawah 560px filter ditumpuk satu kolom supaya tidak ada scroll horizontal. Empat pilihan plus tombol terlalu sempit dalam satu baris 720px |
