@@ -1,6 +1,6 @@
 # Delivery Gate Rebuild UI Tahap 1
 
-**Status: LULUS.** Tahap 1 (fondasi visual) dijalankan terhadap project dev pada 30 November 2026. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1 (`DESIGN.md`, bagian Design Read).
+**Status: LULUS dengan catatan.** Gate lulus, tetapi 5 test e2e yang bergantung pada data kosong tetap merah di project dev (bagian 1). Kelimanya gagal identik di commit dasar `1778570`. Tahap 1 (fondasi visual) dijalankan pada 30 November 2026. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1 (`DESIGN.md`, bagian Design Read).
 
 Isi tahap ini: token kartu dan chip (Task 1), komponen `KepalaHalaman`, `Tab`, `ChipFilter` dan `src/lib/filterUrl.ts` (Task 2), dan bottom sheet (Task 3: CSS `.dialog` dan komponen `LembarBawah`). Belum ada halaman yang dipindah ke komponen baru kecuali `.dialog` yang kini tampil sebagai sheet. `LembarBawah` belum dipakai di halaman mana pun (dipakai mulai Task 5).
 
@@ -23,12 +23,12 @@ Kelimanya gagal identik di commit dasar `1778570` (sebelum Task 3), dijalankan u
 - `pembayaran.spec.ts:277` (teks "Belum ada pembayaran yang dibayar." tidak ada)
 - `vendor.spec.ts:43` dan `vendor.spec.ts:83` (`toHaveURL`)
 
-Penyebab: project Supabase dev berisi data asli (vendor "Kini Setara" dan "Sekar Kinanthi", pembayaran, tugas), sedangkan test ini mengandaikan data kosong. Tidak ada hubungannya dengan CSS atau komponen tahap ini. Perlu dijalankan di project dev yang bersih (`npx supabase db reset --linked`) untuk memastikan hijau penuh. Test yang diubah di tahap ini (`sheet.spec.ts`) dan `acara.spec.ts` (dialog hapus) PASS.
+Penyebab: project Supabase dev berisi data asli (vendor "Kini Setara" dan "Sekar Kinanthi", pembayaran, tugas), sedangkan test ini mengandaikan data kosong. Pemilik memutuskan (30 November 2026) data non-test itu tetap di DB dev, jadi kelima test ini tetap merah sampai test-nya dibatasi ke data uji (misalnya filter nama berawalan "Uji "). Tidak ada hubungannya dengan CSS atau komponen tahap ini. Test yang diubah di tahap ini (`sheet.spec.ts`) dan `acara.spec.ts` (dialog hapus) PASS.
 
 ## 2. Bukti TDD sheet
 
-- RED (`npx playwright test tests/e2e/sheet.spec.ts --retries=0` sebelum CSS diubah): test posisi gagal, `Timeout 5000ms exceeded while waiting on the predicate` karena dialog masih di tengah layar. Test gulir di 375x400 lolos (dialog lama pendek).
-- GREEN (setelah CSS `.dialog` diubah): 2 passed. Posisi bawah dialog sama dengan tinggi viewport 667 (toleransi 1px), lebar ≥ 374px, Escape menutup dan tombol `Hapus acara` memegang fokus, di 375x400 tinggi dialog ≤ 400 dan tombol `Batal` bisa digulir ke area terlihat.
+- RED (`npx playwright test tests/e2e/sheet.spec.ts --retries=0` sebelum CSS diubah): test posisi gagal, `Timeout 5000ms exceeded while waiting on the predicate` karena dialog masih di tengah layar. Test gulir awalnya lolos tanpa menggulir apa pun, jadi diperkuat di fix round 1.
+- GREEN (setelah CSS `.dialog` diubah): 2 passed. Posisi bawah dialog sama dengan tinggi viewport 667 (toleransi 1px), lebar ≥ 374px, Escape menutup dan tombol `Hapus acara` memegang fokus, fokus berada di dalam dialog setelah dibuka. Di 375x400, setelah isi dibuat setinggi 800px: `scrollHeight` > `clientHeight`, tinggi dialog ≤ 400, `Batal` tidak terlihat sebelum `scrollIntoViewIfNeeded()` dan terlihat sesudahnya.
 - Fokus kembali ke pemicu sudah bawaan `<dialog>.showModal()` di Chromium, jadi `TombolHapus.tsx` tidak diubah (Step 4 tidak perlu).
 
 ## 3. Blok 1: Hard Gate (semua harus tidak)
@@ -42,16 +42,16 @@ Penyebab: project Supabase dev berisi data asli (vendor "Kini Setara" dan "Sekar
 | R-23 Aset tanpa instruksi | PASS | Ikon hanya Phosphor `X` (tombol Tutup) sesuai Global Constraints. Tidak ada logo, avatar, atau gambar baru |
 | R-24 Link ke halaman yang tidak ada | PASS | Tahap ini tidak menambah link. Gate interaksi mengklik seluruh navigasi tanpa 404 |
 | R-25 Kontras | PASS | Tidak ada pasangan warna baru. Tombol Tutup `--teks` di atas `--bg` 13.49:1, hover `--surface` dengan `--teks` 8.71:1. Tabel kontras lengkap tetap di `anti-slop/delivery-fase-1.md` bagian 1 dan `DESIGN.md` |
-| R-26 Kontrol tanpa fungsi | PASS | `LembarBawah` belum dipasang di halaman, tapi diverifikasi lewat halaman uji sementara (dihapus sebelum commit): tombol Buka membuka, `Tutup` dan `Batal` menutup, Escape menutup. Dialog yang ada tetap berfungsi (`acara.spec.ts`, gate) |
+| R-26 Kontrol tanpa fungsi | PASS | Tombol baru hanya `Tutup` di `LembarBawah`, yang belum dipasang di halaman mana pun. Cakupan e2e permanen `LembarBawah` baru datang di Task 5 bersama pemakaian pertamanya. Bukti yang ada di commit: dialog yang sudah ada tetap berfungsi (`sheet.spec.ts` dan `acara.spec.ts`: buka, Escape, Hapus, Batal), gate 39 test lolos |
 | R-27 State kosong, loading, error | PASS | Tidak ada halaman data baru. `loading.tsx` dan `error.tsx` per route tidak diubah (daftar di `delivery-fase-1.md` bagian 2) |
 | R-28 FAQ generik | PASS | Tidak ada FAQ |
-| R-32 Keyboard dan fokus terlihat | PASS | Dicoba lewat keyboard di 375px: Tab/fokus ke `Hapus acara`, Enter membuka sheet (fokus pindah ke dalam sheet), Escape menutup dan fokus kembali ke `Hapus acara` (`sheet.spec.ts` test 1). Untuk `LembarBawah`: fokus ke tombol pembuka lalu Enter membuka, Escape menutup dan fokus kembali, buka lagi lalu klik `Tutup` menutup dan fokus kembali, buka lagi lalu `Batal` menutup dan fokus kembali (3 kali berjalan, semua lolos). `:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px }` berlaku global (`globals.css:45`), tombol Tutup tidak menimpanya |
+| R-32 Keyboard dan fokus terlihat | PASS | `sheet.spec.ts` test 1 di 375px: klik `Hapus acara` membuka sheet, fokus berada di dalam `<dialog>` (`document.activeElement` ada di dalamnya), Escape menutup, tombol `Hapus acara` memegang fokus lagi. `:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px }` berlaku global (`globals.css:45`) dan tombol Tutup tidak menimpanya. Gate interaksi menutup dialog dengan keyboard di beberapa halaman. Perilaku `LembarBawah` sendiri belum punya test committed (Task 5) |
 | R-33 Patch lewat script eksternal | PASS | Semua perubahan lewat edit sumber |
 | R-34 Toggle tema | PASS | Tidak ada toggle tema. Satu tema terang |
-| R-35 Dijalankan dan diklik | PASS | `npm run build` sukses, gate 39 test mengklik elemen per halaman di 375px dan desktop, e2e dijalankan (lihat bagian 1). Sheet diuji lewat Playwright dan lewat halaman uji sementara |
+| R-35 Dijalankan dan diklik | PASS | `npm run build` sukses, gate 39 test mengklik elemen per halaman di 375px dan desktop, e2e dijalankan (bagian 1). Sheet diuji lewat `sheet.spec.ts` |
 | R-36 Klaim keamanan atau performa palsu | PASS | Tidak ada klaim baru. Tidak ada angka performa dilaporkan |
 | R-37 Dibangun tanpa arah | PASS | Arah ada di `DESIGN.md` dan `docs/plans/rebuild-ui-ux/README.md`, dial ENERGY 2 / RHYTHM 2 / MOTION 1 dideklarasikan |
-| R-38 Konten realistis fiktif | PASS | Halaman uji sementara tidak di-commit. Tidak ada konten palsu |
+| R-38 Konten realistis fiktif | PASS | Tidak ada konten palsu |
 | R-39 Aksesibilitas dasar | PASS | Tombol Tutup: elemen `<button>`, `aria-label="Tutup"`, `cursor: pointer`, hover, min 44x44px. `<dialog>` diberi nama lewat `aria-labelledby` ke `<h2>`. Animasi 200ms dimatikan di `prefers-reduced-motion: reduce`. `lang="id"`, `<title>`, landmark tidak diubah |
 | R-40 Media dan performa | PASS | Tidak ada media, gambar, atau script pihak ketiga baru. Tidak ada angka performa dilaporkan |
 
@@ -105,8 +105,8 @@ Penyebab: project Supabase dev berisi data asli (vendor "Kini Setara" dan "Sekar
 
 ## 7. Risiko dan catatan
 
-- 5 test e2e gagal karena data nyata di project dev, identik di commit dasar (bagian 1). Harus dikonfirmasi hijau di project dev bersih sebelum merge, atau test data-kosong dipindah ke project uji terpisah.
-- `LembarBawah` baru diverifikasi lewat halaman uji sementara (tidak di-commit). Test permanennya muncul saat Task 5 memakainya di halaman nyata.
+- 5 test e2e merah karena data asli di DB dev, identik di commit dasar (bagian 1). Tetap merah sampai test dibatasi ke data uji.
+- `LembarBawah` belum dipakai dan belum punya test committed. Cakupan e2e permanennya datang di Task 5 bersama pemakaian pertamanya.
 - Penutupan sheet tidak beranimasi, hanya animasi masuk. Disengaja: fokus langsung kembali ke pemicu.
 - Menutup lewat klik backdrop belum didukung (tidak diwajibkan).
 - Penutupan lewat Escape pada `LembarBawah` bersifat terkendali: event `cancel` dibatalkan dan induk yang menurunkan `terbuka`. Event `close` yang datang terlambat setelah sheet dibuka lagi diabaikan (`el.open`), sebuah race yang ditemukan saat uji dan diperbaiki.

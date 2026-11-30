@@ -47,6 +47,10 @@ test('dialog menempel di bawah layar 375px, Escape menutup dan fokus kembali ke 
     .toBe(true);
   const kotak = (await dialog.boundingBox())!;
   expect(kotak.width).toBeGreaterThanOrEqual(374);
+  const fokusDiDalam = await page.evaluate(() =>
+    document.querySelector('dialog')?.contains(document.activeElement),
+  );
+  expect(fokusDiDalam).toBe(true);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -59,9 +63,18 @@ test('isi sheet bisa digulir saat layar pendek', async ({ page }) => {
   await page.getByRole('button', { name: 'Hapus acara' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  // Isi dibuat lebih tinggi dari layar, seperti form panjang dengan keyboard HP terbuka.
+  await dialog.evaluate((el) => {
+    const isi = document.createElement('div');
+    isi.style.height = '800px';
+    el.insertBefore(isi, el.querySelector('.baris-tombol'));
+  });
+  const ukuran = await dialog.evaluate((el) => ({ scroll: el.scrollHeight, klien: el.clientHeight }));
+  expect(ukuran.scroll).toBeGreaterThan(ukuran.klien);
   const kotak = (await dialog.boundingBox())!;
   expect(kotak.height).toBeLessThanOrEqual(400);
   const terakhir = dialog.getByRole('button', { name: 'Batal' });
+  await expect(terakhir).not.toBeInViewport();
   await terakhir.scrollIntoViewIfNeeded();
   await expect(terakhir).toBeInViewport();
 });

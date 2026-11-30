@@ -14,6 +14,14 @@ export function LembarBawah({ judul, terbuka, onTutup, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pemicu = useRef<HTMLElement | null>(null);
   const idJudul = useId();
+  const terbukaRef = useRef(terbuka);
+  const onTutupRef = useRef(onTutup);
+
+  // Dideklarasikan sebelum effect lain supaya ref sudah terbaru saat event datang.
+  useEffect(() => {
+    terbukaRef.current = terbuka;
+    onTutupRef.current = onTutup;
+  });
 
   useEffect(() => {
     const el = dialog.current;
@@ -33,14 +41,15 @@ export function LembarBawah({ judul, terbuka, onTutup, children }: Props) {
     if (!el) return;
     function saatCancel(e: Event) {
       e.preventDefault();
-      onTutup();
+      onTutupRef.current();
     }
     function saatClose() {
       // Event `close` bisa tiba terlambat, setelah sheet dibuka lagi. Abaikan kalau begitu.
       if (el!.open) return;
       pemicu.current?.focus();
       pemicu.current = null;
-      onTutup();
+      // Hanya lapor kalau penutupan datang dari luar. Kalau induk sendiri yang menurunkan `terbuka`, jangan panggil lagi.
+      if (terbukaRef.current) onTutupRef.current();
     }
     el.addEventListener('cancel', saatCancel);
     el.addEventListener('close', saatClose);
@@ -48,7 +57,7 @@ export function LembarBawah({ judul, terbuka, onTutup, children }: Props) {
       el.removeEventListener('cancel', saatCancel);
       el.removeEventListener('close', saatClose);
     };
-  }, [onTutup]);
+  }, []);
 
   return (
     <dialog ref={dialog} className="dialog lembar" aria-labelledby={idJudul}>
