@@ -1,16 +1,11 @@
-import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
+import { Kosong } from '@/components/Kosong';
 
 export default function VendorTidakDitemukan() {
   return (
     <>
-      <JudulHalaman judul="Vendor tidak ditemukan" />
-      <p>Vendor ini tidak ada atau sudah dihapus.</p>
-      <p>
-        <Link href="/vendor" className="tautan-aksi">
-          Kembali ke daftar vendor
-        </Link>
-      </p>
+      <KepalaHalaman judul="Vendor tidak ditemukan" />
+      <Kosong pesan="Vendor ini tidak ada atau sudah dihapus." aksi={{ label: 'Kembali ke daftar vendor', href: '/vendor' }} />
     </>
   );
 }

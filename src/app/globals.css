@@ -6,6 +6,8 @@
   --teks: #2b2325;
   --teks-lembut: #4a3f41;
   --garis: #8a7a7d;
+  --kartu: #fff;
+  --garis-tipis: rgb(138 122 125 / 0.35);
   --font-judul: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-isi: var(--font-source-sans), "Source Sans 3", system-ui, sans-serif;
 }
@@ -48,26 +50,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.judul-halaman {
-  margin: 0 0 1.5rem;
-}
-
-.judul-halaman h1 {
-  margin: 0;
-  padding-bottom: 0.5rem;
-  font-size: 2rem;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.judul-halaman::after {
-  content: "";
-  display: block;
-  height: 5px;
-  border-top: 1px solid var(--primary);
-  border-bottom: 1px solid var(--primary);
-}
-
 .tombol-utama {
   display: inline-flex;
   align-items: center;
@@ -75,7 +57,7 @@ a {
   min-height: 44px;
   padding: 0 1.25rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--primary);
   color: #fff;
   font: inherit;
@@ -115,7 +97,8 @@ a.tombol-utama {
 .kartu {
   padding: 1rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 12px;
+  background: var(--kartu);
 }
 
 .kartu h2 {
@@ -140,7 +123,8 @@ a.tombol-utama {
 .kosong {
   padding: 1.5rem 1rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 12px;
+  background: var(--kartu);
 }
 
 .kosong p {
@@ -173,7 +157,7 @@ a.tombol-utama {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: var(--teks);
   font: inherit;
@@ -187,7 +171,7 @@ a.tombol-utama {
   justify-content: center;
   min-height: 44px;
   padding: 0 1.25rem;
-  border-radius: 4px;
+  border-radius: 8px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -217,12 +201,38 @@ a.tombol-utama {
 }
 
 .dialog {
-  width: min(92vw, 420px);
-  padding: 1.25rem;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
   border: 1px solid var(--primary);
-  border-radius: 4px;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
   background: var(--bg);
   color: var(--teks);
+  box-shadow: 0 -2px 12px rgb(43 35 37 / 0.12);
+}
+
+.dialog[open] {
+  animation: sheet-masuk 200ms ease-out;
+}
+
+@keyframes sheet-masuk {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
 }
 
 .dialog::backdrop {
@@ -233,30 +243,40 @@ a.tombol-utama {
   margin: 0 0 0.5rem;
 }
 
+.lembar-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.lembar-kepala h2 {
+  margin: 0;
+}
+
+.lembar-tutup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--teks);
+  cursor: pointer;
+}
+
+.lembar-tutup:hover {
+  background: var(--surface);
+}
+
 .baris-tombol {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-}
-
-.status-label {
-  font-weight: 600;
-}
-
-.status-aksen {
-  color: var(--accent);
-}
-
-.status-primer {
-  color: var(--primary);
-}
-
-.status-lembut {
-  color: var(--teks-lembut);
-}
-
-.status-teks {
-  color: var(--teks);
 }
 
 .form .pilihan {
@@ -285,6 +305,47 @@ a.tombol-utama {
   font-weight: 600;
 }
 
+/* Form halaman penuh (Vendor, Paket): tiap bagian satu kartu, tombol simpan menempel di atas navigasi bawah. */
+.form-halaman {
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+
+.form-halaman .kelompok-form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--garis);
+}
+
+.form-halaman .kelompok-form legend {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bar-simpan {
+  position: sticky;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--garis-tipis);
+  background: var(--bg);
+}
+
+.bar-simpan > * {
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+}
+
 .petunjuk {
   margin: 0;
   color: var(--primary);
@@ -303,29 +364,16 @@ a.tombol-utama {
   font-weight: 600;
 }
 
-.filter select,
-.ubah-status select {
+.filter select {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: var(--teks);
   font: inherit;
   font-weight: 400;
-}
-
-.ubah-status {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-}
-
-.ubah-status label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
 }
 
 .rincian {
@@ -402,7 +450,7 @@ a.tombol-utama {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: var(--teks);
   font: inherit;
@@ -487,7 +535,7 @@ a.tombol-sekunder {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: var(--teks);
   font: inherit;
@@ -514,7 +562,8 @@ a.tombol-sekunder {
   margin: 0 0 1.5rem;
   overflow-x: auto;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 12px;
+  background: var(--kartu);
 }
 
 .tabel-komparasi {
@@ -571,7 +620,6 @@ a.tombol-sekunder {
   background: var(--surface);
 }
 
-.tabel-komparasi .kolom-dipilih .status-label,
 .tabel-komparasi .kolom-dipilih .nama-paket,
 .tabel-komparasi .kolom-dipilih a {
   color: var(--teks);
@@ -643,16 +691,16 @@ details summary {
 }
 
 /* display:flex menghapus penanda bawaan <summary>, jadi chevron digambar sendiri. */
-details:not(.lainnya) > summary {
+details > summary {
   gap: 0.5rem;
   list-style: none;
 }
 
-details:not(.lainnya) > summary::-webkit-details-marker {
+details > summary::-webkit-details-marker {
   display: none;
 }
 
-details:not(.lainnya) > summary::after {
+details > summary::after {
   content: "";
   flex: none;
   width: 0.5rem;
@@ -664,12 +712,12 @@ details:not(.lainnya) > summary::after {
   transition: transform 0.15s;
 }
 
-details[open]:not(.lainnya) > summary::after {
+details[open] > summary::after {
   transform: rotate(-135deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  details:not(.lainnya) > summary::after {
+  details > summary::after {
     transition: none;
   }
 }
@@ -706,18 +754,6 @@ details[open]:not(.lainnya) > summary::after {
   white-space: pre-line;
 }
 
-/* Filter Tugas: empat pilihan dalam dua kolom, tombol Terapkan di baris sendiri. */
-@media (min-width: 560px) {
-  .filter.filter-empat {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .filter.filter-empat button {
-    justify-self: start;
-    grid-column: 1 / -1;
-  }
-}
-
 /* Shell: navigasi bawah tetap di layar, jadi isi halaman diberi ruang di bawah. */
 .isi-utama {
   max-width: 720px;
@@ -734,11 +770,13 @@ details[open]:not(.lainnya) > summary::after {
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border-top: 1px solid var(--garis);
   background: var(--bg);
+  box-shadow: 0 -2px 12px rgb(43 35 37 / 0.12);
 }
 
 .navigasi-bawah > ul {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   max-width: 720px;
   margin: 0 auto;
   padding: 0;
@@ -750,16 +788,17 @@ details[open]:not(.lainnya) > summary::after {
   min-width: 0;
 }
 
-.tautan-navigasi,
-.navigasi-bawah summary {
+.tautan-navigasi {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.125rem;
   min-height: 56px;
   padding: 0 0.125rem;
   border-top: 3px solid transparent;
   color: var(--teks);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.2;
   text-align: center;
@@ -767,26 +806,8 @@ details[open]:not(.lainnya) > summary::after {
   overflow-wrap: normal;
 }
 
-/* Layar sangat sempit: huruf sedikit diperkecil supaya label tidak terpotong di tengah kata. */
-@media (max-width: 359px) {
-  .tautan-navigasi,
-  .navigasi-bawah summary {
-    font-size: 0.8125rem;
-  }
-}
-
-.navigasi-bawah summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.navigasi-bawah summary::-webkit-details-marker {
-  display: none;
-}
-
-/* Halaman aktif ditandai garis atas dan tebal huruf, bukan hanya warna. */
-.tautan-navigasi[aria-current="page"],
-.navigasi-bawah summary.aktif {
+/* Halaman aktif ditandai ikon terisi, garis atas, dan tebal huruf, bukan hanya warna. */
+.tautan-navigasi[aria-current="page"] {
   border-top-color: var(--primary);
   color: var(--primary);
   font-weight: 700;
@@ -796,32 +817,20 @@ details[open]:not(.lainnya) > summary::after {
   outline-offset: -4px;
 }
 
-.menu-lainnya {
-  position: absolute;
-  right: 0.25rem;
-  bottom: calc(100% + 0.25rem);
-  min-width: 12rem;
-  margin: 0;
-  padding: 0.25rem 0;
-  border: 1px solid var(--garis);
-  border-radius: 4px;
-  background: var(--bg);
-  list-style: none;
-}
-
-.menu-lainnya a {
+.baris-lainnya {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
   color: var(--teks);
-  font-weight: 600;
   text-decoration: none;
 }
 
-.menu-lainnya a[aria-current="page"] {
-  color: var(--primary);
-  text-decoration: underline;
+.baris-lainnya-teks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 /* Dashboard: kelompok Terlambat adalah titik fokus layar. */
@@ -832,15 +841,137 @@ details[open]:not(.lainnya) > summary::after {
 .kelompok-terlambat {
   padding: 1rem;
   border: 2px solid var(--primary);
-  border-radius: 4px;
+  border-radius: 12px;
+}
+
+.kelompok-agenda h2 {
+  font-size: 1.25rem;
 }
 
 .kelompok-terlambat h2 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
-.form-agenda {
-  margin-top: 1rem;
+.ringkasan-beranda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+@media (max-width: 359px) {
+  .ringkasan-beranda {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kotak-ringkasan {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.kotak-ringkasan .label-kecil {
+  color: var(--primary);
+}
+
+.kotak-ringkasan .nominal-besar {
+  font-size: 1.25rem;
+}
+
+/* Kartu yang seluruh areanya bisa diketuk: link judul meluas lewat ::after, tombol di dalamnya di atasnya. */
+.kartu-ketuk {
+  position: relative;
+}
+
+.kartu-ketuk a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.kartu-ketuk button {
+  position: relative;
+  z-index: 1;
+}
+
+.kartu-vendor .vendor-atas {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.kartu-vendor .vendor-atas .chip {
+  flex: 0 0 auto;
+}
+
+.kartu-vendor p.vendor-nama {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-vendor .vendor-nama a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-vendor .label-kecil {
+  margin: 0;
+}
+
+.kartu-agenda .agenda-atas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.5rem;
+}
+
+.kartu-agenda p.agenda-judul {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-agenda .agenda-judul a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-agenda .nominal-besar {
+  margin: 0 0 0.5rem;
+}
+
+.kartu-agenda .aksi-agenda {
+  margin-top: 0.75rem;
+}
+
+.kartu-agenda .aksi-agenda button {
+  width: 100%;
 }
 
 /* Share Link */
@@ -865,7 +996,7 @@ details[open]:not(.lainnya) > summary::after {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--garis);
-  border-radius: 4px;
+  border-radius: 8px;
   background: #fff;
   color: var(--teks);
   font: inherit;
@@ -905,4 +1036,436 @@ details[open]:not(.lainnya) > summary::after {
 
 .judul-kontribusi {
   margin-top: 1.5rem;
+}
+
+/* Kartu, chip, dan nominal (rebuild UI) */
+.daftar-baris {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daftar-baris > * + * {
+  border-top: 1px solid var(--garis-tipis);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.chip-primer {
+  background: var(--primary);
+  color: #fff;
+}
+
+.chip-aksen {
+  background: var(--accent);
+  color: #fff;
+}
+
+.chip-netral {
+  border-color: var(--garis);
+  background: var(--kartu);
+  color: var(--teks);
+}
+
+.chip-lembut {
+  border: 1px dashed var(--garis);
+  background: transparent;
+  color: var(--teks-lembut);
+}
+
+.nominal-besar {
+  font-family: var(--font-isi);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.label-kecil {
+  color: var(--teks-lembut);
+  font-size: 0.875rem;
+}
+
+/* Kepala halaman: kembali, judul, aksi. Motif garis ganda untuk judul halaman. */
+.kepala-halaman {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.kepala-halaman::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 5px;
+  border-top: 1px solid var(--primary);
+  border-bottom: 1px solid var(--primary);
+}
+
+.kepala-halaman h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.kepala-halaman-kembali,
+.kepala-halaman-aksi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kepala-halaman-kembali:hover,
+.kepala-halaman-aksi:hover {
+  background: var(--surface);
+  text-decoration: underline;
+}
+
+.kepala-halaman-aksi {
+  padding: 0 0.5rem;
+}
+
+button.kepala-halaman-aksi {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+}
+
+button.kepala-halaman-aksi:hover {
+  background: var(--surface);
+}
+
+/* Dasarnya .sr-saja (di JSX). Dari 400px ke atas label tampil di samping ikon. */
+@media (min-width: 400px) {
+  .kepala-halaman-aksi-teks {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+/* Tab: satu baris, penanda aktif memakai latar, tebal, dan garis bawah. */
+.tab {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--garis);
+}
+
+.tab a {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-bottom: 3px solid transparent;
+  border-radius: 8px 8px 0 0;
+  color: var(--teks);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab a:hover {
+  border-bottom-color: var(--garis);
+  background: var(--kartu);
+}
+
+.tab a[aria-current="page"] {
+  border-bottom-color: var(--primary);
+  background: var(--kartu);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Chip filter: satu baris yang digulir ke samping di dalam container, bukan di halaman. */
+.chip-filter {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin: 0 0 0.5rem;
+  overflow-x: auto;
+}
+
+.chip-filter .chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip-filter .chip:hover {
+  text-decoration: underline;
+}
+
+.chip-filter .chip[aria-current="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.langkah-berikutnya {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.langkah-berikutnya p {
+  margin: 0;
+}
+
+.langkah-perhatian {
+  border: 2px solid var(--primary);
+}
+
+/* Detail vendor: baris status, baris tombol, dan kotak Kontak dan catatan. */
+.baris-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.baris-status .label-kecil {
+  overflow-wrap: anywhere;
+}
+
+.baris-aksi-vendor {
+  margin: 0 0 1rem;
+}
+
+.baris-aksi-vendor a svg {
+  margin-right: 0.5rem;
+}
+
+.langkah-berikutnya {
+  margin: 0 0 1rem;
+}
+
+.kontak-catatan {
+  margin: 0 0 1.5rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.kontak-catatan > .rincian,
+.kontak-catatan > p {
+  margin: 0 0 1rem;
+}
+
+.kontak-catatan dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Halaman Uang: kartu ringkasan tiga baris, Sisa tagihan memakai .nominal-besar. */
+.ringkasan-uang dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.ringkasan-uang dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.ringkasan-uang dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Kartu Tugas: tombol centang 44px di kiri, judul sebagai tombol yang meluas ke seluruh kartu. */
+.kartu-tugas {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.kartu-tugas .tugas-centang {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.kartu-tugas .tugas-centang:hover {
+  background: var(--surface);
+}
+
+.kartu-tugas .tugas-isi {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kartu-tugas p.tugas-judul {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-ketuk button.tombol-judul {
+  position: static;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teks);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.kartu-ketuk button.tombol-judul::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.kartu-tugas.tugas-selesai .tombol-judul {
+  text-decoration: line-through;
+}
+
+.kartu-tugas .label-kecil {
+  margin: 0;
+}
+
+.kartu-tugas .chip {
+  margin: 0 0 0.25rem;
+}
+
+.filter-vendor-aktif {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Lainnya: Acara, Share Link, Pengaturan, Komponen (rebuild UI) */
+.kartu-atas {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.kartu-atas h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kartu-atas .chip {
+  flex: 0 0 auto;
+}
+
+.kartu-acara .nominal-besar {
+  margin: 0 0 0.25rem;
+}
+
+.kartu-acara .chip {
+  max-width: 100%;
+  margin: 0 0 0.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.kartu-acara h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.kartu-acara h2 a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+.kartu-acara .label-kecil {
+  margin: 0;
+}
+
+.baris-pengaturan {
+  padding: 0.75rem 0;
+}
+
+.baris-pengaturan:first-child {
+  padding-top: 0;
+}
+
+.baris-pengaturan:last-child {
+  padding-bottom: 0;
+}
+
+.baris-pengaturan h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-isi);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.baris-pengaturan .label-kecil {
+  margin: 0 0 0.5rem;
+}
+
+.aksi-bagian {
+  margin-top: 0.75rem;
 }

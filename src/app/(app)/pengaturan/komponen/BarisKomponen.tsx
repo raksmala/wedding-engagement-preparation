@@ -1,10 +1,12 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
-import Link from 'next/link';
+import { useCallback, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { Kosong } from '@/components/Kosong';
+import { LembarBawah } from '@/components/LembarBawah';
 import { LABEL_TIPE_KOMPONEN, type TipeKomponen } from '@/lib/komponen';
 import { hapusKomponen, urutkanKomponen } from './actions';
+import { FormKomponen } from './FormKomponen';
 
 export type KomponenBaris = {
   id: string;
@@ -14,19 +16,17 @@ export type KomponenBaris = {
   jumlahNilai: number;
 };
 
-export function BarisKomponen({
-  kategoriId,
-  daftar,
-}: {
-  kategoriId: string;
-  daftar: KomponenBaris[];
-}) {
+export function BarisKomponen({ kategoriId, daftar }: { kategoriId: string; daftar: KomponenBaris[] }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const tombolBatal = useRef<HTMLButtonElement>(null);
   const [target, setTarget] = useState<KomponenBaris>();
   const [galat, setGalat] = useState<string>();
   const [memproses, mulai] = useTransition();
+  // Sheet form: 'baru' untuk tambah, id komponen untuk ubah, undefined kalau tertutup.
+  const [form, setForm] = useState<'baru' | string>();
+  const tutupForm = useCallback(() => setForm(undefined), []);
+  const diubah = form && form !== 'baru' ? daftar.find((k) => k.id === form) : undefined;
 
   function geser(indeks: number, arah: -1 | 1) {
     const urutan = daftar.map((k) => k.id);
@@ -57,57 +57,94 @@ export function BarisKomponen({
           {galat}
         </p>
       )}
-      <ol className="daftar-kartu">
-        {daftar.map((k, i) => (
-          <li key={k.id} className="kartu">
-            <h3>{k.nama}</h3>
-            <p className="teks-lembut">
-              {LABEL_TIPE_KOMPONEN[k.tipe]}
-              {k.satuan ? `, satuan ${k.satuan}` : ''}
-            </p>
-            <div className="baris-tombol">
-              <button
-                type="button"
-                className="tombol-sekunder"
-                aria-label={`Naik ${k.nama}`}
-                disabled={memproses || i === 0}
-                onClick={() => geser(i, -1)}
-              >
-                Naik
-              </button>
-              <button
-                type="button"
-                className="tombol-sekunder"
-                aria-label={`Turun ${k.nama}`}
-                disabled={memproses || i === daftar.length - 1}
-                onClick={() => geser(i, 1)}
-              >
-                Turun
-              </button>
-              <Link
-                href={`/pengaturan/komponen?kategori=${kategoriId}&ubah=${k.id}`}
-                className="tombol-sekunder"
-                aria-label={`Ubah ${k.nama}`}
-              >
-                Ubah
-              </Link>
-              <button
-                type="button"
-                className="tombol-bahaya"
-                aria-label={`Hapus ${k.nama}`}
-                onClick={() => {
-                  setTarget(k);
-                  setGalat(undefined);
-                  dialog.current?.showModal();
-                  tombolBatal.current?.focus();
-                }}
-              >
-                Hapus
-              </button>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {daftar.length === 0 ? (
+        <Kosong pesan="Kategori ini belum punya komponen. Tambahkan yang pertama lewat tombol di bawah." />
+      ) : (
+        <div className="kartu">
+          <ol className="daftar-baris">
+            {daftar.map((k, i) => (
+              <li key={k.id} className="baris-pengaturan">
+                <h3>{k.nama}</h3>
+                <p className="label-kecil">
+                  {LABEL_TIPE_KOMPONEN[k.tipe]}
+                  {k.satuan ? `, satuan ${k.satuan}` : ''}
+                </p>
+                <div className="baris-tombol">
+                  <button
+                    type="button"
+                    className="tombol-sekunder"
+                    aria-label={`Naik ${k.nama}`}
+                    disabled={memproses || i === 0}
+                    onClick={() => geser(i, -1)}
+                  >
+                    Naik
+                  </button>
+                  <button
+                    type="button"
+                    className="tombol-sekunder"
+                    aria-label={`Turun ${k.nama}`}
+                    disabled={memproses || i === daftar.length - 1}
+                    onClick={() => geser(i, 1)}
+                  >
+                    Turun
+                  </button>
+                  <button
+                    type="button"
+                    className="tombol-sekunder"
+                    aria-haspopup="dialog"
+                    aria-label={`Ubah ${k.nama}`}
+                    onClick={() => setForm(k.id)}
+                  >
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    className="tombol-bahaya"
+                    aria-label={`Hapus ${k.nama}`}
+                    onClick={() => {
+                      setTarget(k);
+                      setGalat(undefined);
+                      dialog.current?.showModal();
+                      tombolBatal.current?.focus();
+                    }}
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      <p className="aksi-bagian">
+        <button type="button" className="tombol-sekunder" aria-haspopup="dialog" onClick={() => setForm('baru')}>
+          Tambah komponen
+        </button>
+      </p>
+      <LembarBawah
+        judul={diubah ? `Ubah ${diubah.nama}` : 'Tambah komponen'}
+        terbuka={form === 'baru' || !!diubah}
+        onTutup={tutupForm}
+      >
+        {(form === 'baru' || diubah) && (
+          <FormKomponen
+            key={diubah?.id ?? 'baru'}
+            kategoriId={kategoriId}
+            selesai={tutupForm}
+            awal={
+              diubah
+                ? {
+                    id: diubah.id,
+                    kategori_vendor_id: kategoriId,
+                    nama: diubah.nama,
+                    tipe: diubah.tipe,
+                    satuan: diubah.satuan ?? '',
+                  }
+                : undefined
+            }
+          />
+        )}
+      </LembarBawah>
       <dialog ref={dialog} className="dialog" aria-labelledby="judul-hapus-komponen">
         <h2 id="judul-hapus-komponen">Hapus {target?.nama}?</h2>
         <p>
@@ -119,12 +156,7 @@ export function BarisKomponen({
           <button type="button" className="tombol-bahaya" onClick={hapus} disabled={memproses}>
             Hapus
           </button>
-          <button
-            type="button"
-            className="tombol-sekunder"
-            ref={tombolBatal}
-            onClick={() => dialog.current?.close()}
-          >
+          <button type="button" className="tombol-sekunder" ref={tombolBatal} onClick={() => dialog.current?.close()}>
             Batal
           </button>
         </div>

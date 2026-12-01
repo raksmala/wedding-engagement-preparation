@@ -5,7 +5,6 @@ import { Kosong } from '@/components/Kosong';
 import { namaBagian } from '@/lib/shareLink';
 import { formatTanggalJamWib } from '@/lib/tanggal';
 import { cabutShareLink } from './actions';
-import { FormShareLink } from './FormShareLink';
 
 export type BarisShareLink = {
   id: string;
@@ -91,38 +90,33 @@ export function DaftarShareLink({ baris }: { baris: BarisShareLink[] }) {
 
   return (
     <>
-      <section className="bagian" aria-labelledby="judul-buat-share">
-        <h2 id="judul-buat-share">Buat Share Link</h2>
-        <FormShareLink />
-      </section>
-
       <section className="bagian" aria-labelledby="judul-daftar-share">
-        <h2 id="judul-daftar-share">Daftar Share Link</h2>
+        <h2 id="judul-daftar-share" tabIndex={-1}>
+          Daftar Share Link
+        </h2>
         {galat && (
           <p role="alert" id="galat-share" tabIndex={-1} className="pesan-galat">
             {galat}
           </p>
         )}
         {baris.length === 0 ? (
-          <Kosong pesan="Belum ada Share Link. Isi nama link dan pilih bagiannya di atas, lalu bagikan linknya ke keluarga." />
+          <Kosong pesan="Belum ada Share Link. Ketuk Buat link di kanan atas, isi nama dan pilih bagiannya, lalu bagikan linknya ke keluarga." />
         ) : (
           <ul className="daftar-kartu" aria-label="Daftar Share Link">
             {baris.map((b) => (
-              <li key={b.id} className="kartu">
-                <h3 id={`judul-share-${b.id}`} tabIndex={-1}>
-                  {b.label}
-                </h3>
+              <li key={b.id} className="kartu kartu-share">
+                <div className="kartu-atas">
+                  <h3 id={`judul-share-${b.id}`} tabIndex={-1}>
+                    {b.label}
+                  </h3>
+                  {b.dicabut_pada ? (
+                    <span className="chip chip-lembut">Dicabut</span>
+                  ) : (
+                    <span className="chip chip-aksen">Aktif</span>
+                  )}
+                </div>
                 <p>Bagian: {namaBagian(b.bagian)}</p>
-                {b.dicabut_pada ? (
-                  <p>
-                    <span className="status-label status-lembut">Dicabut</span>{' '}
-                    <span className="teks-lembut">{formatTanggalJamWib(b.dicabut_pada)}</span>
-                  </p>
-                ) : (
-                  <p>
-                    <span className="status-label status-aksen">Aktif</span>
-                  </p>
-                )}
+                {b.dicabut_pada && <p className="label-kecil">Dicabut {formatTanggalJamWib(b.dicabut_pada)}</p>}
                 {b.path && (
                   <>
                     <label className="tautan-share">

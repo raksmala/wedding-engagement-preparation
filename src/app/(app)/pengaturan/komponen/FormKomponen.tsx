@@ -1,26 +1,38 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useRef } from 'react';
 import { LABEL_TIPE_KOMPONEN } from '@/lib/komponen';
 import { simpanKomponen, type HasilSimpanKomponen, type NilaiKomponen } from './actions';
 
-export function FormKomponen({ kategoriId, awal }: { kategoriId: string; awal?: NilaiKomponen }) {
-  const router = useRouter();
+export function FormKomponen({
+  kategoriId,
+  awal,
+  selesai,
+}: {
+  kategoriId: string;
+  awal?: NilaiKomponen;
+  selesai: () => void;
+}) {
   const [hasil, aksi, memproses] = useActionState(
     (_sebelumnya: HasilSimpanKomponen, formData: FormData) => simpanKomponen(formData),
     {},
   );
   const nilai = hasil.nilai ?? awal;
 
+  const fokusAwal = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    // Setelah mengubah, kembali ke mode tambah.
-    if (hasil.ok && awal) router.replace(`/pengaturan/komponen?kategori=${kategoriId}`);
-  }, [hasil, awal, kategoriId, router]);
+    if (hasil.ok) selesai();
+  }, [hasil, selesai]);
+
+  // Sheet baru dibuka setelah isinya dipasang, jadi fokus ke isian dipindah sesudahnya.
+  useEffect(() => {
+    const t = setTimeout(() => fokusAwal.current?.focus({ preventScroll: true }), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
-    <form action={aksi} className="form">
+    <form action={aksi} className="form" aria-label="Form komponen">
       <input type="hidden" name="kategori_vendor_id" value={kategoriId} />
       {nilai?.id && <input type="hidden" name="id" value={nilai.id} />}
       {hasil.error && (
@@ -30,7 +42,7 @@ export function FormKomponen({ kategoriId, awal }: { kategoriId: string; awal?: 
       )}
       <label>
         Nama komponen
-        <input name="nama" required defaultValue={nilai?.nama ?? ''} placeholder="Durasi" />
+        <input ref={fokusAwal} name="nama" required defaultValue={nilai?.nama ?? ''} placeholder="Durasi" />
       </label>
       <label>
         Tipe
@@ -50,11 +62,9 @@ export function FormKomponen({ kategoriId, awal }: { kategoriId: string; awal?: 
         <button type="submit" className="tombol-utama" disabled={memproses}>
           {memproses ? 'Menyimpan...' : 'Simpan komponen'}
         </button>
-        {awal && (
-          <Link href={`/pengaturan/komponen?kategori=${kategoriId}`} className="tombol-sekunder">
-            Batal ubah
-          </Link>
-        )}
+        <button type="button" className="tombol-sekunder" onClick={selesai}>
+          Batal
+        </button>
       </div>
     </form>
   );

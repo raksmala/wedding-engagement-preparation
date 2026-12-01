@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { BarSimpan } from '@/components/BarSimpan';
 import { linkWhatsApp } from '@/lib/whatsapp';
 import { simpanVendor, type HasilSimpanVendor, type NilaiVendor } from './actions';
 
@@ -31,31 +32,69 @@ export function FormVendor({
   }, [hasil.id, router]);
 
   return (
-    <form action={aksi} className="form">
+    <form action={aksi} className="form form-halaman">
       {nilai?.id && <input type="hidden" name="id" value={nilai.id} />}
       {hasil.error && (
         <p role="alert" className="pesan-galat">
           {hasil.error}
         </p>
       )}
-      <label>
-        Nama
-        <input name="nama" required defaultValue={nilai?.nama ?? ''} />
-      </label>
-      <label>
-        Kategori
-        <select name="kategori_vendor_id" required defaultValue={nilai?.kategori_vendor_id ?? ''}>
-          <option value="" disabled>
-            Pilih kategori
-          </option>
-          {kategori.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.nama}
+      <fieldset className="kartu kelompok-form">
+        <legend>Data vendor</legend>
+        <label>
+          Nama
+          <input name="nama" required defaultValue={nilai?.nama ?? ''} />
+        </label>
+        <label>
+          Kategori
+          <select name="kategori_vendor_id" required defaultValue={nilai?.kategori_vendor_id ?? ''}>
+            <option value="" disabled>
+              Pilih kategori
             </option>
-          ))}
-        </select>
-      </label>
-      <fieldset>
+            {kategori.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Catatan
+          <textarea name="catatan" rows={3} defaultValue={nilai?.catatan ?? ''} />
+        </label>
+      </fieldset>
+      <fieldset className="kartu kelompok-form">
+        <legend>Kontak</legend>
+        <label>
+          Nama kontak
+          <input name="nama_kontak" defaultValue={nilai?.nama_kontak ?? ''} />
+        </label>
+        <label>
+          WhatsApp
+          <input
+            name="whatsapp"
+            inputMode="tel"
+            defaultValue={nilai?.whatsapp ?? ''}
+            placeholder="0812-3456-7890"
+            aria-describedby={waTidakDikenali ? 'petunjuk-wa' : undefined}
+            onChange={(e) => setWa(e.target.value)}
+          />
+          {waTidakDikenali && (
+            <span id="petunjuk-wa" className="petunjuk">
+              Nomor WhatsApp tidak dikenali
+            </span>
+          )}
+        </label>
+        <label>
+          Instagram
+          <input name="instagram" defaultValue={nilai?.instagram ?? ''} placeholder="@namavendor" />
+        </label>
+        <label>
+          Link
+          <input name="link" inputMode="url" defaultValue={nilai?.link ?? ''} placeholder="https://" />
+        </label>
+      </fieldset>
+      <fieldset className="kartu kelompok-form">
         <legend>Acara</legend>
         {acara.map((a) => (
           <label key={a.id} className="pilihan">
@@ -69,41 +108,11 @@ export function FormVendor({
           </label>
         ))}
       </fieldset>
-      <label>
-        Nama kontak
-        <input name="nama_kontak" defaultValue={nilai?.nama_kontak ?? ''} />
-      </label>
-      <label>
-        WhatsApp
-        <input
-          name="whatsapp"
-          inputMode="tel"
-          defaultValue={nilai?.whatsapp ?? ''}
-          placeholder="0812-3456-7890"
-          aria-describedby={waTidakDikenali ? 'petunjuk-wa' : undefined}
-          onChange={(e) => setWa(e.target.value)}
-        />
-        {waTidakDikenali && (
-          <span id="petunjuk-wa" className="petunjuk">
-            Nomor WhatsApp tidak dikenali
-          </span>
-        )}
-      </label>
-      <label>
-        Instagram
-        <input name="instagram" defaultValue={nilai?.instagram ?? ''} placeholder="@namavendor" />
-      </label>
-      <label>
-        Link
-        <input name="link" inputMode="url" defaultValue={nilai?.link ?? ''} placeholder="https://" />
-      </label>
-      <label>
-        Catatan
-        <textarea name="catatan" rows={3} defaultValue={nilai?.catatan ?? ''} />
-      </label>
-      <button type="submit" className="tombol-utama" disabled={memproses}>
-        {memproses ? 'Menyimpan...' : 'Simpan'}
-      </button>
+      <BarSimpan
+        memproses={memproses}
+        labelSimpan="Simpan"
+        batal={awal?.id ? `/vendor/${awal.id}` : '/vendor'}
+      />
     </form>
   );
 }

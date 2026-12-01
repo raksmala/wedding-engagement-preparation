@@ -9,6 +9,8 @@ let editor: SupabaseClient;
 // Baris default yang diubah test ini. DB dev dipakai bersama, jadi keduanya selalu dipulihkan di afterAll.
 let lainnyaId: string;
 let hiburanId: string;
+// Nilai arsip asli Kategori "Hiburan", dibaca sekali dan dipulihkan persis.
+let hiburanArsipAsli = false;
 
 async function idByNama(tabel: string, nama: string): Promise<string> {
   const { data, error } = await editor.from(tabel).select('id').eq('nama', nama).single();
@@ -19,7 +21,7 @@ async function idByNama(tabel: string, nama: string): Promise<string> {
 async function pulihkanDefault() {
   const { error: e1 } = await editor.from('pihak').update({ nama: 'Lainnya' }).eq('id', lainnyaId);
   if (e1) throw e1;
-  const { error: e2 } = await editor.from('kategori_vendor').update({ arsip: false }).eq('id', hiburanId);
+  const { error: e2 } = await editor.from('kategori_vendor').update({ arsip: hiburanArsipAsli }).eq('id', hiburanId);
   if (e2) throw e2;
 }
 
@@ -49,6 +51,9 @@ test.beforeAll(async () => {
   if (!lainnya) throw new Error('Pihak default "Lainnya" tidak ditemukan');
   lainnyaId = lainnya.id;
   hiburanId = await idByNama('kategori_vendor', 'Hiburan');
+  const { data: hib, error: eHib } = await editor.from('kategori_vendor').select('arsip').eq('id', hiburanId).single();
+  if (eHib) throw eHib;
+  hiburanArsipAsli = hib.arsip;
   await pulihkanDefault();
 });
 
@@ -106,10 +111,11 @@ test('ganti nama Pihak "Lainnya" menjadi "Om Budi" tampil di form Pembayaran', a
   await expect(page.getByRole('heading', { level: 1, name: 'Pengaturan' })).toBeVisible();
   const pihak = bagian(page, 'Pihak');
   await pihak.getByRole('button', { name: 'Ubah nama Lainnya' }).click();
-  const form = pihak.getByRole('form', { name: 'Ubah nama Lainnya' });
+  const form = page.getByRole('form', { name: 'Ubah nama Lainnya' });
   await expect(form.getByLabel('Nama baru')).toBeFocused();
   await form.getByLabel('Nama baru').fill('Om Budi');
   await form.getByRole('button', { name: 'Simpan nama' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(baris(pihak, 'Om Budi')).toBeVisible();
   await expect(baris(pihak, 'Lainnya')).toHaveCount(0);
   // Kategori Vendor "Lainnya" tidak ikut berubah.
@@ -188,7 +194,8 @@ test('tambah Pihak, nama kosong dan ganda ditolak, yang dipakai tidak bisa dihap
   await expect(dipakai.getByRole('button', { name: /^Hapus/ })).toHaveCount(0);
   await expect(dipakai.getByRole('button', { name: 'Arsipkan Uji Pihak Terpakai' })).toBeVisible();
 
-  const form = pihak.getByRole('form', { name: 'Tambah pihak' });
+  await pihak.getByRole('button', { name: 'Tambah pihak' }).click();
+  const form = page.getByRole('form', { name: 'Tambah pihak' });
   const nama = form.getByLabel('Nama pihak baru');
   await nama.fill('   ');
   await form.getByRole('button', { name: 'Tambah pihak' }).click();
@@ -196,22 +203,26 @@ test('tambah Pihak, nama kosong dan ganda ditolak, yang dipakai tidak bisa dihap
 
   await nama.fill('Uji Pihak Baru');
   await form.getByRole('button', { name: 'Tambah pihak' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   const baru = baris(pihak, 'Uji Pihak Baru');
   await expect(baru).toContainText('Belum dipakai');
-  await expect(nama).toHaveValue('');
 
+  await pihak.getByRole('button', { name: 'Tambah pihak' }).click();
   await nama.fill('uji pihak baru');
   await form.getByRole('button', { name: 'Tambah pihak' }).click();
   await expect(form.getByRole('alert')).toHaveText('Pihak dengan nama itu sudah ada.');
   await expect(nama).toHaveValue('uji pihak baru');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   // Ganti nama ke nama yang sudah dipakai juga ditolak.
   await baru.getByRole('button', { name: 'Ubah nama Uji Pihak Baru' }).click();
-  const ubah = pihak.getByRole('form', { name: 'Ubah nama Uji Pihak Baru' });
+  const ubah = page.getByRole('form', { name: 'Ubah nama Uji Pihak Baru' });
   await ubah.getByLabel('Nama baru').fill('Uji Pihak Terpakai');
   await ubah.getByRole('button', { name: 'Simpan nama' }).click();
   await expect(ubah.getByRole('alert')).toHaveText('Pihak dengan nama itu sudah ada.');
   await ubah.getByRole('button', { name: 'Batal' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(baru.getByRole('button', { name: 'Ubah nama Uji Pihak Baru' })).toBeFocused();
 
   await baru.getByRole('button', { name: 'Hapus Uji Pihak Baru' }).click();
@@ -225,17 +236,17 @@ test('tambah Pihak, nama kosong dan ganda ditolak, yang dipakai tidak bisa dihap
   expect(sisa).toEqual([]);
 });
 
-test('tautan Komponen pembanding membuka halaman Komponen, dan Pengaturan ada di menu Lainnya', async ({ page }) => {
+test('tautan Komponen pembanding membuka halaman Komponen, dan Pengaturan ada di halaman Lainnya', async ({ page }) => {
   await page.goto('/pengaturan');
   await page.getByRole('link', { name: 'Atur komponen pembanding' }).click();
   await expect(page).toHaveURL(/\/pengaturan\/komponen$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Komponen pembanding' })).toBeVisible();
-  await page.getByRole('link', { name: 'Kembali ke pengaturan' }).click();
+  await page.getByRole('link', { name: 'Kembali ke Pengaturan' }).click();
   await expect(page).toHaveURL(/\/pengaturan$/);
+  await expect(page.getByRole('link', { name: 'Kembali ke Lainnya' })).toHaveAttribute('href', '/lainnya');
 
   const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-  await nav.getByText('Lainnya').click();
-  await expect(nav.getByRole('link', { name: 'Pengaturan' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('pengaturan 375px tanpa scroll horizontal dan tap target 44px', async ({ page }) => {
@@ -254,5 +265,48 @@ test('pengaturan 375px tanpa scroll horizontal dan tap target 44px', async ({ pa
   };
   await cek();
   await bagian(page, 'Kategori Vendor').getByRole('button', { name: 'Ubah nama Hiburan' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await cek();
+});
+
+test('daftar Pihak dan Kategori memakai baris di dalam kartu, status Diarsipkan berupa chip', async ({ page }) => {
+  await page.goto('/pengaturan');
+  const hiburan = baris(bagian(page, 'Kategori Vendor'), 'Hiburan');
+  await expect(hiburan.locator('xpath=ancestor::div[contains(@class,"kartu")]')).toHaveCount(1);
+  await hiburan.getByRole('button', { name: 'Arsipkan Hiburan' }).click();
+  await expect(hiburan.locator('.chip-lembut', { hasText: 'Diarsipkan' })).toBeVisible();
+});
+
+test('sheet Ubah nama: Escape menutup dan fokus kembali ke tombol pembuka', async ({ page }) => {
+  await page.goto('/pengaturan');
+  const tombol = bagian(page, 'Kategori Vendor').getByRole('button', { name: 'Ubah nama Hiburan' });
+  await tombol.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(tombol).toBeFocused();
+});
+
+test('komponen: tambah dan ubah lewat sheet', async ({ page }) => {
+  const { data: k, error } = await admin
+    .from('kategori_vendor')
+    .insert({ nama: 'Uji Kategori Komponen', urutan: 98 })
+    .select('id')
+    .single();
+  if (error) throw error;
+  await page.goto(`/pengaturan/komponen?kategori=${k.id}`);
+  await expect(page.getByRole('link', { name: 'Kembali ke Pengaturan' })).toHaveAttribute('href', '/pengaturan');
+  await page.getByRole('button', { name: 'Tambah komponen' }).click();
+  const form = page.getByRole('form', { name: 'Form komponen' });
+  await form.getByLabel('Nama komponen').fill('Uji Durasi');
+  await form.getByRole('button', { name: 'Simpan komponen' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const item = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Uji Durasi' }) });
+  await expect(item).toBeVisible();
+
+  await item.getByRole('button', { name: 'Ubah Uji Durasi' }).click();
+  await expect(form.getByLabel('Nama komponen')).toHaveValue('Uji Durasi');
+  await form.getByLabel('Nama komponen').fill('Uji Durasi Baru');
+  await form.getByRole('button', { name: 'Simpan komponen' }).click();
+  await expect(page.getByRole('heading', { name: 'Uji Durasi Baru' })).toBeVisible();
 });

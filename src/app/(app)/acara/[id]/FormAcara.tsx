@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { BarSimpan } from '@/components/BarSimpan';
 import { simpanAcara } from '../actions';
 
 type Acara = {
@@ -65,9 +66,7 @@ export function FormAcara({ acara }: { acara?: Acara }) {
         Catatan
         <textarea name="catatan" rows={3} defaultValue={acara?.catatan ?? ''} />
       </label>
-      <button type="submit" className="tombol-utama" disabled={memproses}>
-        {memproses ? 'Menyimpan...' : 'Simpan'}
-      </button>
+      <BarSimpan memproses={memproses} labelSimpan="Simpan" batal="/acara" />
     </form>
   );
 }

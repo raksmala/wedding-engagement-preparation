@@ -4,53 +4,13 @@
 // Hasil ditulis ke test-results/gate.json. GATE_KEEP=1 membiarkan data uji untuk cek manual.
 import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { EMAIL, NOL, bersihkanGate, id, seed } from './data';
+import { EMAIL, bersihkanGate, rute, seed } from './data';
 import { masukSebagaiEditor } from '../e2e/helpers';
 
 const VIEWPORT = {
   '375px': { width: 375, height: 812 },
   desktop: { width: 1280, height: 800 },
 } as const;
-function rute(): { path: string; publik?: boolean }[] {
-  return [
-    { path: '/' },
-    { path: '/acara' },
-    { path: '/acara/baru' },
-    { path: `/acara/${id.Resepsi}` },
-    { path: `/acara/${NOL}` },
-    { path: '/vendor' },
-    { path: `/vendor?kategori=${id.Venue}&status=survei_nego&acara=${id.Resepsi}` },
-    { path: `/vendor?kategori=${id.Katering}&status=batal` },
-    { path: '/vendor/baru' },
-    { path: `/vendor/${id.alpha}` },
-    { path: `/vendor/${id.beta}` },
-    { path: `/vendor/${id.delta}` },
-    { path: `/vendor/${id.epsilon}` },
-    { path: `/vendor/${NOL}` },
-    { path: `/vendor/${id.alpha}/ubah` },
-    { path: `/vendor/${id.alpha}/paket/baru` },
-    { path: `/vendor/${id.alpha}/paket/${id.paketAlpha}/ubah` },
-    { path: `/vendor/${id.alpha}/paket/${NOL}/ubah` },
-    { path: '/komparasi' },
-    { path: `/komparasi/${id.Venue}` },
-    { path: `/komparasi/${id.Venue}?acara=${id.Akad}&batal=1` },
-    { path: `/komparasi/${NOL}` },
-    { path: '/tugas' },
-    { path: `/tugas?pic=${id.editor}&acara=${id.Lamaran}&status=belum` },
-    { path: '/tugas?status=semua' },
-    { path: '/kontribusi' },
-    { path: '/pengaturan' },
-    { path: `/pengaturan/komponen?kategori=${id.Venue}` },
-    { path: '/share' },
-    { path: `/s/${id.tokenAktif}`, publik: true },
-    { path: `/s/${id.tokenCabut}`, publik: true },
-    { path: '/halaman-yang-tidak-ada' },
-    { path: '/login', publik: true },
-    { path: '/login?error=bukan-editor', publik: true },
-    { path: '/login?error=gagal-masuk', publik: true },
-  ];
-}
-
 type Temuan = { path: string; viewport: string; jenis: string; detail: string };
 const temuan: Temuan[] = [];
 const dicek: { path: string; viewport: string; judul: string; tautan: number; fokus: number }[] = [];

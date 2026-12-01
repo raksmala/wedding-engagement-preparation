@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { Rupiah } from '@/components/Rupiah';
 import { createClient } from '@/lib/supabase/server';
+import { TabUang } from '../uang/TabUang';
 
 export default async function KontribusiPage() {
   const supabase = await createClient();
@@ -39,7 +40,8 @@ export default async function KontribusiPage() {
 
   return (
     <>
-      <JudulHalaman judul="Kontribusi" />
+      <KepalaHalaman judul="Uang" />
+      <TabUang aktif="kontribusi" />
       {jumlah === 0 ? (
         <Kosong
           pesan="Belum ada pembayaran yang dibayar. Kontribusi muncul setelah pembayaran ke vendor ditandai dibayar."
@@ -56,7 +58,9 @@ export default async function KontribusiPage() {
                 <details>
                   <summary>
                     <span className="nama-pihak">{p.nama}</span>
-                    <Rupiah nilai={p.total} />
+                    <span className="nominal-besar">
+                      <Rupiah nilai={p.total} />
+                    </span>
                   </summary>
                   {p.vendor.length === 0 ? (
                     <p className="teks-lembut">Belum ada pembayaran dari {p.nama}.</p>

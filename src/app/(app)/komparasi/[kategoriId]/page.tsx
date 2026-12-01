@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { StatusLabel, StatusPaketLabel } from '@/components/StatusLabel';
 import { embedSatu } from '@/lib/embed';
@@ -73,7 +73,7 @@ export default async function KomparasiKategoriPage({
 
   return (
     <>
-      <JudulHalaman judul={`Komparasi ${kategori.nama}`} />
+      <KepalaHalaman judul={kategori.nama} kembali={{ href: '/komparasi', label: 'Kembali ke Komparasi' }} />
 
       <form method="get" action={`/komparasi/${kategori.id}`} className="filter filter-komparasi">
         <label>
@@ -198,12 +198,6 @@ export default async function KomparasiKategoriPage({
           </table>
         </div>
       )}
-
-      <p>
-        <Link href="/komparasi" className="tautan-aksi">
-          Kembali ke daftar kategori
-        </Link>
-      </p>
     </>
   );
 }

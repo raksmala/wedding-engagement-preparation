@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import { useCallback, useRef, useState, useTransition } from 'react';
-import { StatusLabel } from '@/components/StatusLabel';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { CheckCircle } from '@phosphor-icons/react';
+import { LembarBawah } from '@/components/LembarBawah';
 import { formatTanggal } from '@/lib/tanggal';
 import type { StatusTugas } from '@/lib/tugas';
 import { bukaLagiTugas, hapusTugas, selesaikanTugas, type NilaiTugas } from './actions';
@@ -23,8 +23,6 @@ export type BarisTugas = {
   dari_log: string | null;
   diubah: string;
 };
-
-type Mode = { tipe: 'tambah' } | { tipe: 'ubah'; id: string } | null;
 
 function awalDari(b: BarisTugas): NilaiTugas {
   return {
@@ -53,20 +51,37 @@ export function DaftarTugas({
   picAwal: string;
   kosong: React.ReactNode;
 }) {
-  const [mode, setMode] = useState<Mode>(null);
+  const [ubahId, setUbahId] = useState<string | null>(null);
   const [hapus, setHapus] = useState<BarisTugas>();
   const [galat, setGalat] = useState<string>();
+  const [galatHapus, setGalatHapus] = useState<string>();
   const [memproses, mulai] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
   const tombolBatal = useRef<HTMLButtonElement>(null);
-  const tutup = useCallback(() => setMode(null), []);
+  const isi = useRef<HTMLDivElement>(null);
+  const fokusKeIsiNanti = useRef(false);
+  const tutup = useCallback(() => {
+    setGalatHapus(undefined);
+    setUbahId(null);
+  }, []);
   const pilihan = { editor, vendor, acara, picAwal };
+  const diubah = baris.find((b) => b.id === ubahId);
+
+  // Kartu yang selesai atau terhapus hilang dari daftar, jadi fokus dipindah ke area daftar
+  // sesudah sheet tertutup supaya tidak jatuh ke body.
+  useEffect(() => {
+    if (ubahId === null && fokusKeIsiNanti.current) {
+      fokusKeIsiNanti.current = false;
+      isi.current?.focus({ preventScroll: true });
+    }
+  }, [ubahId]);
 
   function jalankan(aksi: () => Promise<{ error?: string }>) {
     setGalat(undefined);
     mulai(async () => {
       const hasil = await aksi();
       setGalat(hasil.error);
+      if (!hasil.error) isi.current?.focus({ preventScroll: true });
     });
   }
 
@@ -75,24 +90,18 @@ export function DaftarTugas({
     const id = hapus.id;
     mulai(async () => {
       const hasil = await hapusTugas(id);
-      setGalat(hasil.error);
+      setGalatHapus(hasil.error);
       dialog.current?.close();
       setHapus(undefined);
+      if (!hasil.error) {
+        fokusKeIsiNanti.current = true;
+        setUbahId(null);
+      }
     });
   }
 
   return (
-    <>
-      {mode?.tipe === 'tambah' ? (
-        <FormTugas {...pilihan} selesai={tutup} />
-      ) : (
-        <p>
-          <button type="button" className="tombol-utama" onClick={() => setMode({ tipe: 'tambah' })}>
-            Tambah tugas
-          </button>
-        </p>
-      )}
-
+    <div ref={isi} tabIndex={-1} className="isi-tugas">
       {galat && (
         <p role="alert" className="pesan-galat">
           {galat}
@@ -104,101 +113,81 @@ export function DaftarTugas({
       ) : (
         <ul className="daftar-kartu" aria-label="Daftar tugas">
           {baris.map((b) => {
-            if (mode?.tipe === 'ubah' && mode.id === b.id) {
-              return (
-                <li key={b.id} className="kartu">
-                  <FormTugas
-                    {...pilihan}
-                    awal={awalDari(b)}
-                    vendorTerkunci={b.dari_log ? (b.vendor?.nama ?? 'Vendor tidak dikenal') : undefined}
-                    selesai={tutup}
-                  />
-                </li>
-              );
-            }
+            const selesai = b.status === 'selesai';
+            const label = [
+              `PIC ${b.pic_nama}`,
+              b.jatuh_tempo ? formatTanggal(b.jatuh_tempo) : 'Tanpa jatuh tempo',
+              b.vendor?.nama,
+              b.acara?.nama,
+            ]
+              .filter(Boolean)
+              .join(' · ');
             return (
-              <li key={b.id} className="kartu">
-                <p className="baris-judul">
-                  <strong>{b.judul}</strong>
-                  {b.status === 'selesai' ? (
-                    <StatusLabel status="selesai" />
-                  ) : (
-                    b.terlambat && <StatusLabel status="terlambat" />
-                  )}
-                </p>
-                <p>PIC {b.pic_nama}</p>
-                <p className={b.jatuh_tempo ? undefined : 'teks-lembut'}>
-                  {b.jatuh_tempo ? `Jatuh tempo ${formatTanggal(b.jatuh_tempo)}` : 'Tanpa jatuh tempo'}
-                </p>
-                {b.vendor && (
-                  <p>
-                    Vendor{' '}
-                    <Link href={`/vendor/${b.vendor.id}`} className="tautan-aksi">
-                      {b.vendor.nama}
-                    </Link>
-                  </p>
-                )}
-                {b.acara && (
-                  <p>
-                    Acara{' '}
-                    <Link href={`/acara/${b.acara.id}`} className="tautan-aksi">
-                      {b.acara.nama}
-                    </Link>
-                  </p>
-                )}
-                {b.dari_log && <p className="teks-lembut">Follow-up dari log kontak {formatTanggal(b.dari_log)}</p>}
-                {b.catatan && <p className="isi-panjang">{b.catatan}</p>}
-                <div className="baris-tombol">
-                  {b.status === 'belum' ? (
+              <li key={b.id} className={`kartu kartu-ketuk kartu-tugas${selesai ? ' tugas-selesai' : ''}`}>
+                <button
+                  type="button"
+                  className="tugas-centang"
+                  aria-label={selesai ? `Buka lagi: ${b.judul}` : `Tandai selesai: ${b.judul}`}
+                  disabled={memproses}
+                  onClick={() => jalankan(() => (selesai ? bukaLagiTugas(b.id) : selesaikanTugas(b.id)))}
+                >
+                  <CheckCircle size={28} weight={selesai ? 'fill' : 'regular'} aria-hidden="true" />
+                </button>
+                <div className="tugas-isi">
+                  {!selesai && b.terlambat && <span className="chip chip-primer">Terlambat</span>}
+                  <p className="tugas-judul">
                     <button
                       type="button"
-                      className="tombol-utama"
-                      aria-label={`Tandai selesai: ${b.judul}`}
-                      disabled={memproses}
-                      onClick={() => jalankan(() => selesaikanTugas(b.id))}
+                      className="tombol-judul"
+                      aria-haspopup="dialog"
+                      onClick={() => setUbahId(b.id)}
                     >
-                      Selesai
+                      {b.judul}
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="tombol-sekunder"
-                      aria-label={`Buka lagi: ${b.judul}`}
-                      disabled={memproses}
-                      onClick={() => jalankan(() => bukaLagiTugas(b.id))}
-                    >
-                      Buka lagi
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="tombol-sekunder"
-                    aria-label={`Ubah tugas ${b.judul}`}
-                    onClick={() => setMode({ tipe: 'ubah', id: b.id })}
-                  >
-                    Ubah
-                  </button>
-                  <button
-                    type="button"
-                    className="tombol-bahaya"
-                    aria-label={`Hapus tugas ${b.judul}`}
-                    disabled={memproses}
-                    onClick={() => {
-                      setGalat(undefined);
-                      setHapus(b);
-                      dialog.current?.showModal();
-                      tombolBatal.current?.focus();
-                    }}
-                  >
-                    Hapus
-                  </button>
+                  </p>
+                  <p className="label-kecil">{label}</p>
                 </div>
-                <p className="jejak-audit">{b.diubah}</p>
               </li>
             );
           })}
         </ul>
       )}
+
+      <LembarBawah judul="Ubah tugas" terbuka={diubah !== undefined} onTutup={tutup}>
+        {diubah && (
+          <>
+            <FormTugas
+              key={diubah.id}
+              {...pilihan}
+              awal={awalDari(diubah)}
+              vendorTerkunci={diubah.dari_log ? (diubah.vendor?.nama ?? 'Vendor tidak dikenal') : undefined}
+              selesai={tutup}
+            />
+            {diubah.dari_log && <p className="teks-lembut">Follow-up dari log kontak {formatTanggal(diubah.dari_log)}</p>}
+            <p className="jejak-audit">{diubah.diubah}</p>
+            {galatHapus && (
+              <p role="alert" className="pesan-galat">
+                {galatHapus}
+              </p>
+            )}
+            <div className="baris-tombol">
+              <button
+                type="button"
+                className="tombol-bahaya"
+                disabled={memproses}
+                onClick={() => {
+                  setGalatHapus(undefined);
+                  setHapus(diubah);
+                  dialog.current?.showModal();
+                  tombolBatal.current?.focus();
+                }}
+              >
+                Hapus tugas
+              </button>
+            </div>
+          </>
+        )}
+      </LembarBawah>
 
       <dialog ref={dialog} className="dialog" aria-labelledby="judul-hapus-tugas" onClose={() => setHapus(undefined)}>
         <h2 id="judul-hapus-tugas">Hapus tugas?</h2>
@@ -212,6 +201,6 @@ export function DaftarTugas({
           </button>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

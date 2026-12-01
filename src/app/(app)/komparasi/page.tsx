@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { embedSatu } from '@/lib/embed';
 import { createClient } from '@/lib/supabase/server';
+import { TabVendor } from '../vendor/TabVendor';
 
 export default async function KomparasiPage() {
   const supabase = await createClient();
@@ -21,7 +22,8 @@ export default async function KomparasiPage() {
 
   return (
     <>
-      <JudulHalaman judul="Komparasi" />
+      <KepalaHalaman judul="Vendor" />
+      <TabVendor aktif="komparasi" />
       {daftar.length === 0 ? (
         <Kosong
           pesan="Belum ada paket untuk dibandingkan. Tambah paket dari halaman vendor."
@@ -30,12 +32,11 @@ export default async function KomparasiPage() {
       ) : (
         <ul className="daftar-kartu">
           {daftar.map((k) => (
-            <li key={k.id} className="kartu">
-              <h2>{k.nama}</h2>
-              <p className="teks-lembut">{jumlah.get(k.id)} paket</p>
-              <Link href={`/komparasi/${k.id}`} className="tautan-aksi" aria-label={`Bandingkan paket ${k.nama}`}>
-                Bandingkan
-              </Link>
+            <li key={k.id} className="kartu kartu-ketuk kartu-vendor">
+              <p className="vendor-nama">
+                <Link href={`/komparasi/${k.id}`}>{k.nama}</Link>
+              </p>
+              <p className="label-kecil">{jumlah.get(k.id)} paket</p>
             </li>
           ))}
         </ul>

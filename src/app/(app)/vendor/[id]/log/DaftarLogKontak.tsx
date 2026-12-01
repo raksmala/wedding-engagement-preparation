@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useRef, useState, useTransition } from 'react';
+import { LembarBawah } from '@/components/LembarBawah';
 import { StatusLabel } from '@/components/StatusLabel';
 import { formatTanggal } from '@/lib/tanggal';
 import { LABEL_SALURAN, type Saluran, type StatusTugas } from '@/lib/tugas';
@@ -99,7 +100,7 @@ export function DaftarLogKontak({
                   <button
                     type="button"
                     className="tombol-sekunder"
-                    aria-expanded={mode?.tipe === 'followup' && mode.id === b.id}
+                    aria-haspopup="dialog"
                     onClick={() => setMode({ tipe: 'followup', id: b.id })}
                   >
                     Buat follow-up
@@ -119,9 +120,6 @@ export function DaftarLogKontak({
                     Hapus
                   </button>
                 </div>
-                {mode?.tipe === 'followup' && mode.id === b.id && (
-                  <FormFollowUp logKontakId={b.id} editor={editor} picAwal={picAwal} selesai={tutup} />
-                )}
                 <p className="jejak-audit">{b.diubah}</p>
               </li>
             );
@@ -129,18 +127,21 @@ export function DaftarLogKontak({
         </ul>
       )}
 
-      {mode?.tipe === 'tambah' ? (
-        <FormLogKontak vendorId={vendorId} hariIni={hariIni} selesai={tutup} />
-      ) : (
-        <p className="baris-tombol">
-          <button type="button" className="tombol-utama" onClick={() => setMode({ tipe: 'tambah' })}>
-            Tambah log kontak
-          </button>
-          <Link href="/tugas" className="tautan-aksi">
-            Lihat semua tugas
-          </Link>
-        </p>
-      )}
+      <p className="baris-tombol">
+        <button type="button" className="tombol-utama" aria-haspopup="dialog" onClick={() => setMode({ tipe: 'tambah' })}>
+          Catat kontak
+        </button>
+        <Link href="/tugas" className="tautan-aksi">
+          Lihat semua tugas
+        </Link>
+      </p>
+
+      <LembarBawah judul={mode?.tipe === 'followup' ? 'Buat follow-up' : 'Catat kontak'} terbuka={mode !== null} onTutup={tutup}>
+        {mode?.tipe === 'tambah' && <FormLogKontak vendorId={vendorId} hariIni={hariIni} selesai={tutup} />}
+        {mode?.tipe === 'followup' && (
+          <FormFollowUp logKontakId={mode.id} editor={editor} picAwal={picAwal} selesai={tutup} />
+        )}
+      </LembarBawah>
 
       <dialog ref={dialog} className="dialog" aria-labelledby="judul-hapus-log" onClose={() => setHapus(undefined)}>
         <h2 id="judul-hapus-log">Hapus log kontak?</h2>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { useActionState, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
 import { Kosong } from '@/components/Kosong';
+import { LembarBawah } from '@/components/LembarBawah';
 import {
   aktifkanKategori,
   aktifkanPihak,
@@ -111,42 +112,41 @@ export function DaftarPengaturan({
         </p>
       )}
       {!adaAktif && (
-        <Kosong pesan={`Belum ada ${aksi.benda} aktif. Tambahkan lewat form di bawah, atau aktifkan lagi yang diarsipkan.`} />
+        <Kosong
+          pesan={`Belum ada ${aksi.benda} aktif. Tambahkan lewat tombol di bawah, atau aktifkan lagi yang diarsipkan.`}
+        />
       )}
       {daftar.length > 0 && (
-        <ul className="daftar-kartu">
-          {daftar.map((item) => (
-            <BarisItem
-              key={item.id}
-              jenis={jenis}
-              item={item}
-              sibuk={memproses && diproses === item.id}
-              ubahArsip={() => ubahArsip(item)}
-              mintaHapus={() => mintaHapus(item)}
-            />
-          ))}
-        </ul>
+        <div className="kartu">
+          <ul className="daftar-baris">
+            {daftar.map((item) => (
+              <BarisItem
+                key={item.id}
+                jenis={jenis}
+                item={item}
+                sibuk={memproses && diproses === item.id}
+                ubahArsip={() => ubahArsip(item)}
+                mintaHapus={() => mintaHapus(item)}
+              />
+            ))}
+          </ul>
+        </div>
       )}
 
-      <h3>Tambah {aksi.benda}</h3>
-      <FormTambah jenis={jenis} />
+      <div className="aksi-bagian">
+        <TombolTambah jenis={jenis} judulId={judulId} />
+      </div>
 
       <dialog ref={dialog} className="dialog" aria-labelledby={`judul-hapus-${jenis}`}>
         <h2 id={`judul-hapus-${jenis}`}>Hapus {target?.nama}?</h2>
         <p>
-          {aksi.benda === 'pihak' ? 'Pihak' : 'Kategori'} ini belum dipakai. Yang sudah dihapus tidak bisa
-          dikembalikan.
+          {aksi.benda === 'pihak' ? 'Pihak' : 'Kategori'} ini belum dipakai. Yang sudah dihapus tidak bisa dikembalikan.
         </p>
         <div className="baris-tombol">
           <button type="button" className="tombol-bahaya" onClick={hapus} disabled={memproses}>
             Hapus
           </button>
-          <button
-            type="button"
-            className="tombol-sekunder"
-            ref={tombolBatal}
-            onClick={() => dialog.current?.close()}
-          >
+          <button type="button" className="tombol-sekunder" ref={tombolBatal} onClick={() => dialog.current?.close()}>
             Batal
           </button>
         </div>
@@ -169,38 +169,15 @@ function BarisItem({
   mintaHapus: () => void;
 }) {
   const [ubah, setUbah] = useState(false);
-  const tombolUbah = useRef<HTMLButtonElement>(null);
-  const fokusKembali = useRef(false);
-
-  // Setelah form ubah nama ditutup, fokus keyboard kembali ke tombol "Ubah nama".
-  useEffect(() => {
-    if (!ubah && fokusKembali.current) {
-      fokusKembali.current = false;
-      tombolUbah.current?.focus();
-    }
-  }, [ubah]);
-
-  function tutup() {
-    fokusKembali.current = true;
-    setUbah(false);
-  }
-
-  if (ubah) {
-    return (
-      <li className="kartu">
-        <FormUbahNama jenis={jenis} item={item} selesai={tutup} />
-      </li>
-    );
-  }
+  const tutup = useCallback(() => setUbah(false), []);
 
   return (
-    <li className="kartu">
+    <li className="baris-pengaturan">
       <h3>{item.nama}</h3>
-      <p className="teks-lembut">
+      <p className="label-kecil">
         {item.arsip && (
           <>
-            <span className="status-label status-lembut">Diarsipkan</span>
-            {'. '}
+            <span className="chip chip-lembut">Diarsipkan</span>{' '}
           </>
         )}
         {item.pemakaian ?? 'Belum dipakai'}
@@ -209,7 +186,7 @@ function BarisItem({
         <button
           type="button"
           className="tombol-sekunder"
-          ref={tombolUbah}
+          aria-haspopup="dialog"
           aria-label={`Ubah nama ${item.nama}`}
           onClick={() => setUbah(true)}
         >
@@ -231,27 +208,20 @@ function BarisItem({
           </button>
         )}
       </div>
+      <LembarBawah judul={`Ubah nama ${item.nama}`} terbuka={ubah} onTutup={tutup}>
+        {ubah && <FormUbahNama jenis={jenis} item={item} selesai={tutup} />}
+      </LembarBawah>
     </li>
   );
 }
 
-function FormUbahNama({
-  jenis,
-  item,
-  selesai,
-}: {
-  jenis: JenisPengaturan;
-  item: ItemPengaturan;
-  selesai: () => void;
-}) {
-  const [hasil, aksi, memproses] = useActionState(
-    async (_sebelumnya: HasilSimpanPengaturan, formData: FormData) => {
-      const h = await AKSI[jenis].simpan(formData);
-      if (h.ok) selesai();
-      return h;
-    },
-    {},
-  );
+function FormUbahNama({ jenis, item, selesai }: { jenis: JenisPengaturan; item: ItemPengaturan; selesai: () => void }) {
+  const fokusAwal = useFokusAwal();
+  const [hasil, aksi, memproses] = useActionState(async (_sebelumnya: HasilSimpanPengaturan, formData: FormData) => {
+    const h = await AKSI[jenis].simpan(formData);
+    if (h.ok) selesai();
+    return h;
+  }, {});
 
   return (
     <form action={aksi} className="form" aria-label={`Ubah nama ${item.nama}`}>
@@ -261,10 +231,9 @@ function FormUbahNama({
           {hasil.error}
         </p>
       )}
-      {/* Form ini dibuka dari tombol "Ubah nama", jadi fokus langsung ke isiannya. */}
       <label>
         Nama baru
-        <input name="nama" required maxLength={PANJANG_MAKS} defaultValue={hasil.nama ?? item.nama} autoFocus />
+        <input ref={fokusAwal} name="nama" required maxLength={PANJANG_MAKS} defaultValue={hasil.nama ?? item.nama} />
       </label>
       <div className="baris-tombol">
         <button type="submit" className="tombol-utama" disabled={memproses}>
@@ -278,12 +247,56 @@ function FormUbahNama({
   );
 }
 
-function FormTambah({ jenis }: { jenis: JenisPengaturan }) {
+// Sheet baru dibuka setelah isinya dipasang, jadi fokus ke isian dipindah sesudahnya.
+function useFokusAwal() {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.focus({ preventScroll: true }), 0);
+    return () => clearTimeout(t);
+  }, []);
+  return ref;
+}
+
+function TombolTambah({ jenis, judulId }: { jenis: JenisPengaturan; judulId: string }) {
+  const { benda } = AKSI[jenis];
+  const [terbuka, setTerbuka] = useState(false);
+  const tutup = useCallback(() => setTerbuka(false), []);
+  // Setelah tersimpan, fokus dipindah ke judul section sesudah sheet tertutup.
+  const berhasilRef = useRef(false);
+  const selesai = useCallback(() => {
+    berhasilRef.current = true;
+    setTerbuka(false);
+  }, []);
+  useEffect(() => {
+    if (!terbuka && berhasilRef.current) {
+      berhasilRef.current = false;
+      document.getElementById(judulId)?.focus({ preventScroll: true });
+    }
+  }, [terbuka, judulId]);
+
+  return (
+    <>
+      <button type="button" className="tombol-sekunder" aria-haspopup="dialog" onClick={() => setTerbuka(true)}>
+        Tambah {benda}
+      </button>
+      <LembarBawah judul={`Tambah ${benda}`} terbuka={terbuka} onTutup={tutup}>
+        {terbuka && <FormTambah jenis={jenis} selesai={selesai} />}
+      </LembarBawah>
+    </>
+  );
+}
+
+function FormTambah({ jenis, selesai }: { jenis: JenisPengaturan; selesai: () => void }) {
   const { simpan, benda, contoh } = AKSI[jenis];
+  const fokusAwal = useFokusAwal();
   const [hasil, aksi, memproses] = useActionState(
     (_sebelumnya: HasilSimpanPengaturan, formData: FormData) => simpan(formData),
     {},
   );
+
+  useEffect(() => {
+    if (hasil.ok) selesai();
+  }, [hasil, selesai]);
 
   return (
     <form action={aksi} className="form" aria-label={`Tambah ${benda}`}>
@@ -295,6 +308,7 @@ function FormTambah({ jenis }: { jenis: JenisPengaturan }) {
       <label>
         Nama {benda} baru
         <input
+          ref={fokusAwal}
           name="nama"
           required
           maxLength={PANJANG_MAKS}

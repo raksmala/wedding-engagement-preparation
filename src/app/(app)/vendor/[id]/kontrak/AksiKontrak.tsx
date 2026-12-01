@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState, useTransition } from 'react';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { formatRupiah, parseRupiah } from '@/lib/rupiah';
 import { simpanAlokasi, simpanDataKontrak, type HasilDataKontrak } from './actions';
 import type { AcaraPilihan } from './FormKontrak';
@@ -21,14 +21,30 @@ export function AksiKontrak({
   catatan: string;
 }) {
   const [mode, setMode] = useState<Mode>(null);
+  const akar = useRef<HTMLDivElement>(null);
+  // Tombol pembuka hilang saat form inline tampil, jadi fokus dipindah ke isian pertama.
+  // Saat form ditutup, fokus dikembalikan ke tombol yang membukanya.
+  const pembuka = useRef<Mode>(null);
+  useEffect(() => {
+    if (mode !== null) {
+      akar.current?.querySelector<HTMLElement>('input:not([type=hidden]), textarea')?.focus();
+    } else if (pembuka.current !== null) {
+      akar.current?.querySelector<HTMLElement>(`[data-pembuka="${pembuka.current}"]`)?.focus();
+      pembuka.current = null;
+    }
+  }, [mode]);
+  function buka(m: 'harga' | 'data') {
+    pembuka.current = m;
+    setMode(m);
+  }
   return (
-    <div className="aksi-kontrak">
+    <div className="aksi-kontrak" ref={akar}>
       {mode === null && (
         <div className="baris-tombol">
-          <button type="button" className="tombol-sekunder" onClick={() => setMode('harga')}>
+          <button type="button" className="tombol-sekunder" data-pembuka="harga" onClick={() => buka('harga')}>
             Ubah harga per acara
           </button>
-          <button type="button" className="tombol-sekunder" onClick={() => setMode('data')}>
+          <button type="button" className="tombol-sekunder" data-pembuka="data" onClick={() => buka('data')}>
             Ubah data kontrak
           </button>
         </div>

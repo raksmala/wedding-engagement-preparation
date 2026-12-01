@@ -1,9 +1,12 @@
 import Link from 'next/link';
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { ChipFilter } from '@/components/ChipFilter';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { LABEL_STATUS_VENDOR, StatusLabel, type StatusVendor } from '@/components/StatusLabel';
 import { embedSatu } from '@/lib/embed';
+import { bacaPilihan, hrefFilter } from '@/lib/filterUrl';
 import { createClient } from '@/lib/supabase/server';
+import { TabVendor } from './TabVendor';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -22,7 +25,7 @@ export default async function VendorPage({
   const acaraParam = satu(sp.acara);
 
   const kategoriId = kategoriParam && UUID.test(kategoriParam) ? kategoriParam : '';
-  const status = statusParam && statusParam in LABEL_STATUS_VENDOR ? (statusParam as StatusVendor) : '';
+  const status = bacaPilihan(statusParam, Object.keys(LABEL_STATUS_VENDOR) as StatusVendor[], '');
   const acaraId = acaraParam && UUID.test(acaraParam) ? acaraParam : '';
   const adaFilter = !!(kategoriId || status || acaraId);
 
@@ -50,53 +53,43 @@ export default async function VendorPage({
   ]);
   if (vendor.error || kategori.error || acara.error) throw new Error('Gagal memuat vendor');
 
+  const sekarang: Record<string, string> = {};
+  for (const [k, v] of Object.entries(sp)) {
+    const pertama = satu(v);
+    if (pertama !== undefined) sekarang[k] = pertama;
+  }
+  const href = (kunci: string, nilai: string | null) => hrefFilter('/vendor', sekarang, kunci, nilai);
+
   return (
     <>
-      <JudulHalaman judul="Vendor" />
-      <p>
-        <Link href="/vendor/baru" className="tombol-utama">
-          Tambah vendor
-        </Link>
-      </p>
+      <KepalaHalaman judul="Vendor" aksi={{ href: '/vendor/baru', label: 'Tambah vendor' }} />
+      <TabVendor aktif="daftar" />
 
-      <form method="get" action="/vendor" className="filter">
-        <label>
-          Kategori
-          <select name="kategori" defaultValue={kategoriId}>
-            <option value="">Semua kategori</option>
-            {kategori.data.map((k) => (
-              <option key={k.id} value={k.id}>
-                {k.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Status
-          <select name="status" defaultValue={status}>
-            <option value="">Semua status</option>
-            {(Object.keys(LABEL_STATUS_VENDOR) as StatusVendor[]).map((s) => (
-              <option key={s} value={s}>
-                {LABEL_STATUS_VENDOR[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Acara
-          <select name="acara" defaultValue={acaraId}>
-            <option value="">Semua acara</option>
-            {acara.data.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.nama}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="tombol-utama">
-          Terapkan
-        </button>
-      </form>
+      <ChipFilter
+        label="Filter status"
+        item={[
+          { href: href('status', null), label: 'Semua status', aktif: !status },
+          ...(Object.keys(LABEL_STATUS_VENDOR) as StatusVendor[]).map((s) => ({
+            href: href('status', s),
+            label: LABEL_STATUS_VENDOR[s],
+            aktif: status === s,
+          })),
+        ]}
+      />
+      <ChipFilter
+        label="Filter acara"
+        item={[
+          { href: href('acara', null), label: 'Semua acara', aktif: !acaraId },
+          ...acara.data.map((a) => ({ href: href('acara', a.id), label: a.nama, aktif: acaraId === a.id })),
+        ]}
+      />
+      <ChipFilter
+        label="Filter kategori"
+        item={[
+          { href: href('kategori', null), label: 'Semua kategori', aktif: !kategoriId },
+          ...kategori.data.map((k) => ({ href: href('kategori', k.id), label: k.nama, aktif: kategoriId === k.id })),
+        ]}
+      />
 
       {vendor.data.length === 0 ? (
         adaFilter ? (
@@ -112,16 +105,16 @@ export default async function VendorPage({
           {vendor.data.map((v) => {
             const namaAcara = v.vendor_acara.map((r) => embedSatu(r.acara)?.nama).filter(Boolean);
             return (
-              <li key={v.id} className="kartu">
-                <h2>{v.nama}</h2>
-                <p className="teks-lembut">{embedSatu(v.kategori_vendor)?.nama ?? '-'}</p>
-                <p>
+              <li key={v.id} className="kartu kartu-ketuk kartu-vendor">
+                <div className="vendor-atas">
+                  <p className="vendor-nama">
+                    <Link href={`/vendor/${v.id}`}>{v.nama}</Link>
+                  </p>
                   <StatusLabel status={v.status} />
+                </div>
+                <p className="label-kecil">
+                  {[embedSatu(v.kategori_vendor)?.nama ?? '-', ...namaAcara].join(' · ')}
                 </p>
-                {namaAcara.length > 0 && <p>{namaAcara.join(', ')}</p>}
-                <Link href={`/vendor/${v.id}`} className="tautan-aksi" aria-label={`Lihat ${v.nama}`}>
-                  Lihat
-                </Link>
               </li>
             );
           })}

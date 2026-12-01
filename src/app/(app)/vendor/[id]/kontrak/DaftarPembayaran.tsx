@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { LembarBawah } from '@/components/LembarBawah';
 import { Rupiah } from '@/components/Rupiah';
 import { StatusLabel } from '@/components/StatusLabel';
 import { UnggahLampiran, type BerkasLampiran } from '@/components/UnggahLampiran';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatTanggal } from '@/lib/tanggal';
 import { hapusPembayaran, type NilaiPembayaran } from './actions';
-import { FormPembayaran, LABEL_JENIS, type PihakPilihan } from './FormPembayaran';
+import { LABEL_JENIS } from '@/lib/jenisPembayaran';
+import { FormPembayaran, type PihakPilihan } from './FormPembayaran';
 import { FormTandaiDibayar } from './FormTandaiDibayar';
 
 export type BarisPembayaran = {
@@ -57,7 +59,19 @@ export function DaftarPembayaran({
   const [memproses, mulai] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
   const tombolBatal = useRef<HTMLButtonElement>(null);
+  const berhasilRef = useRef(false);
   const tutup = useCallback(() => setMode(null), []);
+
+  // Setelah Tandai dibayar tersimpan, tombolnya hilang dari baris. Fokus dipindah ke judul bagian
+  // sesudah sheet tertutup, supaya tidak jatuh ke body.
+  useEffect(() => {
+    if (mode === null && berhasilRef.current) {
+      berhasilRef.current = false;
+      document.getElementById('judul-pembayaran')?.focus();
+    }
+  }, [mode]);
+
+  const barisAktif = mode && mode.tipe !== 'tambah' ? baris.find((b) => b.id === mode.id) : undefined;
 
   function konfirmasiHapus() {
     if (!hapus) return;
@@ -84,20 +98,6 @@ export function DaftarPembayaran({
           {baris.map((b) => {
             const jenis = LABEL_JENIS[b.jenis];
             const nama = `${jenis} ${formatRupiah(b.nominal)}`;
-            if (mode?.tipe === 'ubah' && mode.id === b.id) {
-              return (
-                <li key={b.id} className="kartu">
-                  <FormPembayaran
-                    kontrakId={kontrakId}
-                    pihak={pihak}
-                    hariIni={hariIni}
-                    awal={awalDari(b, kontrakId)}
-                    namaPihakAwal={b.pihak_nama}
-                    selesai={tutup}
-                  />
-                </li>
-              );
-            }
             return (
               <li key={b.id} className="kartu">
                 <p className="baris-judul">
@@ -122,6 +122,7 @@ export function DaftarPembayaran({
                       type="button"
                       className="tombol-utama"
                       aria-label={`Tandai dibayar: ${nama}`}
+                      aria-haspopup="dialog"
                       onClick={() => setMode({ tipe: 'bayar', id: b.id })}
                     >
                       Tandai dibayar
@@ -131,6 +132,7 @@ export function DaftarPembayaran({
                     type="button"
                     className="tombol-sekunder"
                     aria-label={`Ubah pembayaran ${nama}`}
+                    aria-haspopup="dialog"
                     onClick={() => setMode({ tipe: 'ubah', id: b.id })}
                   >
                     Ubah
@@ -150,9 +152,6 @@ export function DaftarPembayaran({
                     Hapus
                   </button>
                 </div>
-                {mode?.tipe === 'bayar' && mode.id === b.id && (
-                  <FormTandaiDibayar pembayaranId={b.id} pihak={pihak} hariIni={hariIni} selesai={tutup} />
-                )}
                 <details className="bukti">
                   <summary>Bukti transfer ({b.bukti.length})</summary>
                   <UnggahLampiran tabel="pembayaran" id={b.id} judul="Bukti transfer" daftar={b.bukti} />
@@ -164,15 +163,42 @@ export function DaftarPembayaran({
         </ul>
       )}
 
-      {mode?.tipe === 'tambah' ? (
-        <FormPembayaran kontrakId={kontrakId} pihak={pihak} hariIni={hariIni} selesai={tutup} />
-      ) : (
-        <p>
-          <button type="button" className="tombol-utama" onClick={() => setMode({ tipe: 'tambah' })}>
-            Tambah pembayaran
-          </button>
-        </p>
-      )}
+      <p>
+        <button type="button" className="tombol-utama" aria-haspopup="dialog" onClick={() => setMode({ tipe: 'tambah' })}>
+          Tambah pembayaran
+        </button>
+      </p>
+
+      <LembarBawah
+        judul={mode?.tipe === 'bayar' ? 'Tandai dibayar' : mode?.tipe === 'ubah' ? 'Ubah pembayaran' : 'Tambah pembayaran'}
+        terbuka={mode !== null}
+        onTutup={tutup}
+      >
+        {mode?.tipe === 'tambah' && (
+          <FormPembayaran kontrakId={kontrakId} pihak={pihak} hariIni={hariIni} selesai={tutup} />
+        )}
+        {mode?.tipe === 'ubah' && barisAktif && (
+          <FormPembayaran
+            kontrakId={kontrakId}
+            pihak={pihak}
+            hariIni={hariIni}
+            awal={awalDari(barisAktif, kontrakId)}
+            namaPihakAwal={barisAktif.pihak_nama}
+            selesai={tutup}
+          />
+        )}
+        {mode?.tipe === 'bayar' && barisAktif && (
+          <FormTandaiDibayar
+            pembayaranId={barisAktif.id}
+            pihak={pihak}
+            hariIni={hariIni}
+            berhasil={() => {
+              berhasilRef.current = true;
+            }}
+            selesai={tutup}
+          />
+        )}
+      </LembarBawah>
 
       <dialog
         ref={dialog}

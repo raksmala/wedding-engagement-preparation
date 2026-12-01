@@ -8,6 +8,9 @@ export const NOL = '00000000-0000-4000-8000-000000000000';
 export let editor: SupabaseClient;
 export const id: Record<string, string> = {};
 
+// Nilai asli Resepsi sebelum seed() mengubahnya, ditulis kembali persis oleh bersihkanGate().
+let resepsiAsli: { id: string; tanggal: string | null; lokasi: string | null } | null = null;
+
 export function tanggal(geserHari: number): string {
   const d = new Date(Date.now() + 7 * 3600_000 + geserHari * 86_400_000);
   return d.toISOString().slice(0, 10);
@@ -55,6 +58,10 @@ export async function seed() {
   for (const a of ['Lamaran', 'Akad', 'Resepsi']) id[a] = await idByNama('acara', a);
   for (const p of ['Rendy']) id[p] = await idByNama('pihak', p);
   id.editor = (await satu(editor.from('editor').select('id').eq('email', EMAIL).single())).id;
+  if (!resepsiAsli) {
+    const { tanggal: t, lokasi: l } = await satu(editor.from('acara').select('tanggal, lokasi').eq('id', id.Resepsi).single());
+    resepsiAsli = { id: id.Resepsi, tanggal: t, lokasi: l };
+  }
   await satu(editor.from('acara').update({ tanggal: tanggal(30), lokasi: 'Gedung Uji' }).eq('id', id.Resepsi));
 
   id.kapasitas = (
@@ -164,10 +171,66 @@ export async function seed() {
 }
 
 export async function bersihkanGate() {
+  if (resepsiAsli) {
+    const { error } = await editor
+      .from('acara')
+      .update({ tanggal: resepsiAsli.tanggal, lokasi: resepsiAsli.lokasi })
+      .eq('id', resepsiAsli.id);
+    if (error) throw error;
+    resepsiAsli = null;
+  }
   await hapusDataUji();
   await admin.from('komponen').delete().like('nama', 'Uji %');
   await admin.from('share_link').delete().like('label', 'Uji %');
   await admin.from('pihak').delete().like('nama', 'Uji %');
   await admin.from('kategori_vendor').delete().like('nama', 'Uji %');
   await bersihkanTest();
+}
+
+// Daftar rute yang disapu gate.spec.ts dan klik.spec.ts.
+export function rute(): { path: string; publik?: boolean }[] {
+  return [
+    { path: '/' },
+    { path: '/acara' },
+    { path: '/acara/baru' },
+    { path: `/acara/${id.Resepsi}` },
+    { path: `/acara/${NOL}` },
+    { path: '/vendor' },
+    { path: `/vendor?kategori=${id.Venue}&status=survei_nego&acara=${id.Resepsi}` },
+    { path: `/vendor?kategori=${id.Katering}&status=batal` },
+    { path: '/vendor/baru' },
+    { path: `/vendor/${id.alpha}` },
+    { path: `/vendor/${id.alpha}?tab=kontrak` },
+    { path: `/vendor/${id.alpha}?tab=log` },
+    { path: `/vendor/${id.alpha}?tab=xyz` },
+    { path: `/vendor/${id.beta}` },
+    { path: `/vendor/${id.delta}` },
+    { path: `/vendor/${id.epsilon}` },
+    { path: `/vendor/${NOL}` },
+    { path: `/vendor/${id.alpha}/ubah` },
+    { path: `/vendor/${id.alpha}/paket/baru` },
+    { path: `/vendor/${id.alpha}/paket/${id.paketAlpha}/ubah` },
+    { path: `/vendor/${id.alpha}/paket/${NOL}/ubah` },
+    { path: '/komparasi' },
+    { path: `/komparasi/${id.Venue}` },
+    { path: `/komparasi/${id.Venue}?acara=${id.Akad}&batal=1` },
+    { path: `/komparasi/${NOL}` },
+    { path: '/tugas' },
+    { path: `/tugas?pic=${id.editor}&acara=${id.Lamaran}&status=belum` },
+    { path: '/tugas?status=semua' },
+    { path: '/tugas?status=apa' },
+    { path: '/uang' },
+    { path: '/uang?tab=1' },
+    { path: '/kontribusi' },
+    { path: '/lainnya' },
+    { path: '/pengaturan' },
+    { path: `/pengaturan/komponen?kategori=${id.Venue}` },
+    { path: '/share' },
+    { path: `/s/${id.tokenAktif}`, publik: true },
+    { path: `/s/${id.tokenCabut}`, publik: true },
+    { path: '/halaman-yang-tidak-ada' },
+    { path: '/login', publik: true },
+    { path: '/login?error=bukan-editor', publik: true },
+    { path: '/login?error=gagal-masuk', publik: true },
+  ];
 }

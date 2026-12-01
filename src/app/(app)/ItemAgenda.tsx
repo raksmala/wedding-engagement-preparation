@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { LembarBawah } from '@/components/LembarBawah';
 import { Rupiah } from '@/components/Rupiah';
 import { StatusLabel } from '@/components/StatusLabel';
 import { formatTanggal } from '@/lib/tanggal';
@@ -39,14 +40,13 @@ export function ItemAgenda({
   const [bayar, setBayar] = useState(false);
   const [galat, setGalat] = useState<string>();
   const [memproses, mulai] = useTransition();
-  const tombolBayar = useRef<HTMLButtonElement>(null);
-  const idFormBayar = `bayar-${item.id}`;
+  const berhasilRef = useRef(false);
 
   // Setelah berhasil, revalidatePath('/') di action membuat item hilang dari dashboard.
   // Fokus dipindah ke judul kelompok supaya tidak jatuh ke body saat tombolnya hilang.
-  function fokusKeJudul() {
+  const fokusKeJudul = useCallback(() => {
     document.getElementById(idJudulKelompok)?.focus();
-  }
+  }, [idJudulKelompok]);
 
   function selesai() {
     setGalat(undefined);
@@ -57,45 +57,41 @@ export function ItemAgenda({
     });
   }
 
-  function tutupFormBayar() {
-    setBayar(false);
-    // Kalau tersimpan, fokus sudah ada di judul kelompok. Kalau Batal, fokus kembali ke tombolnya.
-    if (document.activeElement?.id !== idJudulKelompok) tombolBayar.current?.focus();
-  }
+  // Setelah tersimpan, sheet menutup dan item hilang dari Beranda. Fokus dipindah ke judul kelompok
+  // sesudah sheet tertutup, supaya tidak ditimpa pengembalian fokus ke tombol yang akan hilang.
+  useEffect(() => {
+    if (!bayar && berhasilRef.current) {
+      berhasilRef.current = false;
+      fokusKeJudul();
+    }
+  }, [bayar, fokusKeJudul]);
+
+  const tujuan = item.jenis === 'tugas' ? '/tugas' : item.vendor ? `/vendor/${item.vendor.id}?tab=kontrak` : '/vendor';
 
   return (
-    <li className="kartu">
-      <p className="baris-judul">
-        <strong>{item.judul}</strong>
-        {item.nominal !== null && <Rupiah nilai={item.nominal} />}
+    <li className="kartu kartu-ketuk kartu-agenda">
+      <div className="agenda-atas">
+        <span className="chip chip-netral">{item.jenis === 'tugas' ? 'Tugas' : 'Pembayaran'}</span>
+        <span className="label-kecil">Jatuh tempo {formatTanggal(item.jatuh_tempo)}</span>
         {terlambat && <StatusLabel status="terlambat" />}
+      </div>
+      <p className="agenda-judul">
+        <Link href={tujuan}>{item.judul}</Link>
       </p>
-      <p className="teks-lembut">
-        {item.jenis === 'tugas' ? 'Tugas' : 'Pembayaran Terjadwal'}, jatuh tempo {formatTanggal(item.jatuh_tempo)}
-      </p>
-      {item.pic_nama && <p>PIC {item.pic_nama}</p>}
-      {item.vendor && (
-        <p>
-          Vendor{' '}
-          <Link href={`/vendor/${item.vendor.id}`} className="tautan-aksi">
-            {item.vendor.nama}
-          </Link>
+      {item.nominal !== null && (
+        <p className="nominal-besar">
+          <Rupiah nilai={item.nominal} />
         </p>
       )}
-      {item.acara && (
-        <p>
-          Acara{' '}
-          <Link href={`/acara/${item.acara.id}`} className="tautan-aksi">
-            {item.acara.nama}
-          </Link>
-        </p>
-      )}
+      {item.pic_nama && <p className="label-kecil">PIC {item.pic_nama}</p>}
+      {item.vendor && <p className="label-kecil">Vendor {item.vendor.nama}</p>}
+      {item.acara && <p className="label-kecil">Acara {item.acara.nama}</p>}
       {galat && (
         <p role="alert" className="pesan-galat">
           {galat}
         </p>
       )}
-      <div className="baris-tombol">
+      <div className="baris-tombol aksi-agenda">
         {item.jenis === 'tugas' ? (
           <button
             type="button"
@@ -104,34 +100,34 @@ export function ItemAgenda({
             disabled={memproses}
             onClick={selesai}
           >
-            {memproses ? 'Menyimpan...' : 'Selesai'}
+            {memproses ? 'Menyimpan...' : 'Tandai selesai'}
           </button>
         ) : (
-          <button
-            ref={tombolBayar}
-            type="button"
-            className={bayar ? 'tombol-sekunder' : 'tombol-utama'}
-            aria-label={`Tandai dibayar: ${item.judul}`}
-            aria-expanded={bayar}
-            aria-controls={bayar ? idFormBayar : undefined}
-            onClick={() => setBayar((b) => !b)}
-          >
-            Tandai dibayar
-          </button>
+          <>
+            <button
+              type="button"
+              className="tombol-utama"
+              aria-label={`Tandai dibayar: ${item.judul}`}
+              aria-haspopup="dialog"
+              onClick={() => setBayar(true)}
+            >
+              Tandai dibayar
+            </button>
+            <LembarBawah judul="Tandai dibayar" terbuka={bayar} onTutup={() => setBayar(false)}>
+              <FormTandaiDibayar
+                pembayaranId={item.id}
+                pihak={pihak}
+                hariIni={hariIni}
+                label={`Tandai dibayar: ${item.judul}`}
+                berhasil={() => {
+                  berhasilRef.current = true;
+                }}
+                selesai={() => setBayar(false)}
+              />
+            </LembarBawah>
+          </>
         )}
       </div>
-      {bayar && (
-        <div id={idFormBayar} className="form-agenda">
-          <FormTandaiDibayar
-            pembayaranId={item.id}
-            pihak={pihak}
-            hariIni={hariIni}
-            label={`Tandai dibayar: ${item.judul}`}
-            berhasil={fokusKeJudul}
-            selesai={tutupFormBayar}
-          />
-        </div>
-      )}
     </li>
   );
 }

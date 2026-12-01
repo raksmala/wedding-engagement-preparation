@@ -32,26 +32,23 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await masukSebagaiEditor(page, EMAIL);
     });
 
-    test('menu Lainnya: Escape mengembalikan fokus, pindah halaman menutup menu', async ({ page }) => {
+    test('navigasi bawah: Lainnya membuka daftar, item aktif mengikuti halaman', async ({ page }) => {
       const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
-      const ringkas = nav.locator('summary');
-      await ringkas.focus();
-      await page.keyboard.press('Enter');
-      await expect(nav.getByRole('link', { name: 'Komparasi' })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(nav.getByRole('link', { name: 'Komparasi' })).toBeHidden();
-      await expect(ringkas).toBeFocused();
-
-      await ringkas.click();
-      await nav.getByRole('link', { name: 'Share Link' }).click();
+      await page.goto('/lainnya');
+      await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
+      await page.getByRole('link', { name: /^Share Link/ }).click();
       await expect(page).toHaveURL(/\/share$/);
-      await expect(nav.getByRole('link', { name: 'Share Link' })).toBeHidden();
+      await expect(nav.getByRole('link', { name: 'Lainnya' })).toHaveAttribute('aria-current', 'page');
 
       await page.goto(`/vendor/${id.alpha}`);
       await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
-      await nav.getByRole('link', { name: 'Kontribusi' }).click();
+      await page.goto(`/komparasi/${id.Venue}`);
+      await expect(nav.getByRole('link', { name: 'Vendor' })).toHaveAttribute('aria-current', 'page');
+      await page.goto('/uang');
+      await expect(nav.getByRole('link', { name: 'Uang' })).toHaveAttribute('aria-current', 'page');
+      await page.getByRole('link', { name: 'Kontribusi' }).click();
       await expect(page).toHaveURL(/\/kontribusi$/);
-      await expect(nav.getByRole('link', { name: 'Kontribusi' })).toHaveAttribute('aria-current', 'page');
+      await expect(nav.getByRole('link', { name: 'Uang' })).toHaveAttribute('aria-current', 'page');
     });
 
     test('login: pesan galat dan tombol Google berganti label', async ({ browser }) => {
@@ -73,14 +70,17 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.goto('/');
       const tombolBayar = page.getByRole('button', { name: 'Tandai dibayar: Termin Uji Gate Venue Alpha' });
       await tombolBayar.click();
-      await expect(tombolBayar).toHaveAttribute('aria-expanded', 'true');
-      await page.getByRole('button', { name: 'Batal' }).click();
-      await expect(tombolBayar).toHaveAttribute('aria-expanded', 'false');
+      const sheet = page.getByRole('dialog', { name: /Tandai dibayar/ });
+      await expect(sheet).toBeVisible();
+      await sheet.getByRole('button', { name: 'Batal' }).click();
+      await expect(sheet).toBeHidden();
       await expect(tombolBayar).toBeFocused();
 
       await tombolBayar.click();
-      await page.getByRole('button', { name: 'Simpan' }).click();
-      await expect(page.getByRole('alert')).toBeVisible();
+      await sheet.getByRole('button', { name: 'Simpan' }).click();
+      await expect(sheet.getByRole('alert')).toBeVisible();
+      await sheet.getByRole('button', { name: 'Batal' }).click();
+      await expect(sheet).toBeHidden();
 
       const terlambat = page.getByRole('heading', { name: /^Terlambat \(\d+\)$/ });
       const sebelum = await terlambat.innerText();
@@ -88,8 +88,8 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(terlambat).not.toHaveText(sebelum);
       await expect(terlambat).toBeFocused();
 
-      await page.getByRole('link', { name: 'Uji Gate Venue Alpha' }).first().click();
-      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}$`));
+      await page.getByRole('link', { name: 'Termin Uji Gate Venue Alpha' }).click();
+      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}\\?tab=kontrak$`));
     });
 
     test('acara: dialog hapus Batal, acara terpakai ditolak, Simpan kembali ke daftar', async ({ page }) => {
@@ -115,7 +115,8 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
     });
 
     test('vendor: link web, WhatsApp, status, dan link kembali', async ({ page }) => {
-      await page.goto(`/vendor/${id.alpha}`);
+      await page.goto(`/vendor/${id.alpha}?tab=paket`);
+      await page.getByText('Kontak dan catatan').click();
       const web = page.getByRole('link', { name: /contoh-venue-alpha/ });
       await expect(web).toHaveAttribute('target', '_blank');
       await expect(web).toHaveAttribute('rel', /noopener/);
@@ -123,15 +124,18 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
         'href',
         /^https:\/\/wa\.me\/6281234567890/,
       );
-      await expect(page.getByRole('link', { name: 'Ubah vendor' })).toHaveAttribute('href', `/vendor/${id.alpha}/ubah`);
+      await expect(page.getByRole('link', { name: 'Ubah', exact: true })).toHaveAttribute('href', `/vendor/${id.alpha}/ubah`);
       await expect(page.getByRole('link', { name: /Bandingkan paket/ })).toHaveAttribute('href', `/komparasi/${id.Venue}`);
 
-      const simpanStatus = page.getByRole('button', { name: 'Simpan status' });
+      await page.getByRole('button', { name: 'Ubah status' }).click();
+      const sheetStatus = page.getByRole('dialog', { name: 'Ubah status' });
+      const simpanStatus = sheetStatus.getByRole('button', { name: 'Simpan status' });
       await expect(simpanStatus).toBeDisabled();
-      await page.getByLabel('Ubah status').selectOption('selesai');
+      await sheetStatus.getByRole('combobox', { name: /^Status/ }).selectOption('selesai');
       await expect(simpanStatus).toBeEnabled();
       await simpanStatus.click();
-      await expect(simpanStatus).toBeDisabled();
+      await expect(sheetStatus).toBeHidden();
+      await expect(page.getByTestId('status-vendor')).toHaveText('Selesai');
 
       await page.goto(`/vendor/${id.beta}`);
       await expect(page.getByRole('link', { name: 'Chat WhatsApp' })).toHaveCount(0);
@@ -140,7 +144,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
     });
 
     test('lampiran paket: unggah, buka lewat signed URL, dialog hapus Batal', async ({ page }) => {
-      await page.goto(`/vendor/${id.alpha}`);
+      await page.goto(`/vendor/${id.alpha}?tab=paket`);
       const paket = page.getByRole('region', { name: 'Paket' });
       await paket.getByLabel(/Unggah lampiran/).first().setInputFiles(PNG);
       const berkas = paket.getByRole('link', { name: 'pricelist.png' });
@@ -162,14 +166,15 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
     });
 
     test('kontrak: buat kontrak, hubungkan acara, ubah harga kosong, ubah data', async ({ page }) => {
-      await page.goto(`/vendor/${id.delta}`);
+      await page.goto(`/vendor/${id.delta}?tab=kontrak`);
       const kontrak = page.getByRole('region', { name: 'Kontrak' });
       await kontrak.getByRole('button', { name: 'Buat kontrak' }).click();
       await expect(page.getByRole('form', { name: 'Form buat kontrak' })).toBeVisible();
       await page.getByRole('form', { name: 'Form buat kontrak' }).getByRole('button', { name: 'Batal' }).click();
+      await expect(kontrak.getByRole('button', { name: 'Buat kontrak' })).toBeFocused();
       await expect(page.getByRole('form', { name: 'Form buat kontrak' })).toHaveCount(0);
 
-      await page.goto(`/vendor/${id.epsilon}`);
+      await page.goto(`/vendor/${id.epsilon}?tab=kontrak`);
       await expect(kontrak.getByRole('link', { name: 'Hubungkan ke acara' })).toHaveAttribute(
         'href',
         `/vendor/${id.epsilon}/ubah`,
@@ -214,7 +219,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
     });
 
     test('log kontak: lihat semua tugas, hapus log tidak menghapus follow-up', async ({ page }) => {
-      await page.goto(`/vendor/${id.alpha}`);
+      await page.goto(`/vendor/${id.alpha}?tab=log`);
       const log = page.getByRole('region', { name: 'Log Kontak' });
       await expect(log.getByRole('link', { name: 'Lihat semua tugas' })).toHaveAttribute('href', '/tugas');
       await log.getByRole('button', { name: /^Hapus log kontak/ }).click();
@@ -231,20 +236,22 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await editor.from('tugas').update({ log_kontak_id: log!.id }).eq('id', data!.id);
 
       await page.goto('/tugas');
-      await page.getByRole('button', { name: 'Ubah tugas Uji Gate Follow-up Alpha' }).click();
-      const form = page.getByRole('form', { name: 'Form tugas' });
+      await page.getByRole('button', { name: 'Uji Gate Follow-up Alpha', exact: true }).click();
+      const form = page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('form', { name: 'Form tugas' });
       await expect(form.getByText('Vendor mengikuti log kontak asal tugas ini.')).toBeVisible();
       await expect(form.locator('select[name=vendor_id]')).toHaveCount(0);
       await form.getByRole('button', { name: 'Batal' }).click();
 
-      await page.getByRole('button', { name: 'Hapus tugas Uji Gate Tugas Minggu Ini' }).click();
-      const dialog = page.getByRole('dialog');
+      await page.getByRole('button', { name: 'Uji Gate Tugas Minggu Ini', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Hapus tugas' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Hapus tugas?' });
       await expect(dialog.getByRole('button', { name: 'Batal' })).toBeFocused();
       await dialog.getByRole('button', { name: 'Batal' }).click();
       await expect(dialog).toBeHidden();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Tutup' }).click();
 
       await page.goto(`/tugas?vendor=${id.gamma}`);
-      await page.getByRole('link', { name: 'Hapus filter' }).click();
+      await page.getByRole('link', { name: 'Hapus filter', exact: true }).click();
       await expect(page).toHaveURL(/\/tugas$/);
     });
 
@@ -267,9 +274,11 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.getByRole('form', { name: 'Ubah nama Rendy' }).getByRole('button', { name: 'Batal' }).click();
       await expect(ubah).toBeFocused();
 
+      await page.getByRole('button', { name: 'Tambah pihak' }).click();
       const tambah = page.getByRole('form', { name: 'Tambah pihak' });
       await tambah.getByRole('textbox').fill('Uji Gate Pihak');
-      await tambah.getByRole('button').click();
+      await tambah.getByRole('button', { name: 'Tambah pihak' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await page.getByRole('button', { name: 'Hapus Uji Gate Pihak' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
       await expect(page.getByRole('heading', { name: 'Uji Gate Pihak' })).toHaveCount(0);
@@ -281,15 +290,14 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(page.getByRole('button', { name: 'Naik Uji Kapasitas' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Turun Uji Parkir Luas' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Turun Uji Kapasitas' })).toBeEnabled();
-      await page.getByRole('link', { name: 'Ubah Uji Kapasitas' }).click();
-      await expect(page).toHaveURL(new RegExp(`ubah=${id.kapasitas}`));
-      await expect(page.getByLabel('Nama')).toHaveValue('Uji Kapasitas');
-      await page.getByRole('link', { name: 'Batal ubah' }).click();
-      await expect(page).toHaveURL(new RegExp(`\\?kategori=${id.Venue}$`));
+      await page.getByRole('button', { name: 'Ubah Uji Kapasitas' }).click();
+      await expect(page.getByLabel('Nama komponen')).toHaveValue('Uji Kapasitas');
+      await page.getByRole('dialog').getByRole('button', { name: 'Batal' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await page.getByRole('button', { name: 'Hapus Uji Kapasitas' }).click();
       await expect(page.getByRole('dialog')).toContainText(/2 paket/i);
       await page.getByRole('dialog').getByRole('button', { name: 'Batal' }).click();
-      await page.getByRole('link', { name: 'Kembali ke pengaturan' }).click();
+      await page.getByRole('link', { name: 'Kembali ke Pengaturan' }).click();
       await expect(page).toHaveURL(/\/pengaturan$/);
     });
 
@@ -325,7 +333,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(dialog.getByRole('button', { name: 'Batal' })).toBeFocused();
       await dialog.getByRole('button', { name: 'Batal' }).click();
       await expect(dialog).toBeHidden();
-      await page.getByRole('link', { name: 'Kembali ke daftar kategori' }).click();
+      await page.getByRole('link', { name: 'Kembali ke Komparasi' }).click();
       await expect(page).toHaveURL(/\/komparasi$/);
     });
 
@@ -334,9 +342,10 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.getByLabel('Catatan').fill('Uji catatan gamma');
       await page.getByRole('button', { name: 'Simpan' }).click();
       await expect(page).toHaveURL(new RegExp(`/vendor/${id.gamma}$`));
+      await page.getByText('Kontak dan catatan').click();
       await expect(page.getByText('Uji catatan gamma')).toBeVisible();
       await page.goto(`/vendor/${id.gamma}/ubah`);
-      await page.getByRole('link', { name: 'Kembali ke detail vendor' }).click();
+      await page.getByRole('link', { name: 'Kembali ke vendor' }).click();
       await expect(page).toHaveURL(new RegExp(`/vendor/${id.gamma}$`));
 
       await page.goto(`/vendor/${id.alpha}/paket/baru`);
@@ -344,8 +353,8 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
         'href',
         `/pengaturan/komponen?kategori=${id.Venue}`,
       );
-      await page.getByRole('link', { name: 'Kembali ke detail vendor' }).click();
-      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}$`));
+      await page.getByRole('link', { name: 'Kembali ke vendor' }).click();
+      await expect(page).toHaveURL(new RegExp(`/vendor/${id.alpha}\\?tab=paket$`));
 
       await page.goto(`/komparasi/${id.Venue}?acara=${id.Lamaran}`);
       await page.getByRole('link', { name: 'Lihat semua paket' }).click();
@@ -355,14 +364,17 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await expect(page).toHaveURL(/\/vendor$/);
 
       await page.goto('/tugas');
-      await page.getByRole('button', { name: 'Hapus tugas Uji Gate Tugas Tanpa Tanggal' }).click();
-      await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
+      await page.getByRole('button', { name: 'Uji Gate Tugas Tanpa Tanggal', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Ubah tugas' }).getByRole('button', { name: 'Hapus tugas' }).click();
+      await page.getByRole('dialog', { name: 'Hapus tugas?' }).getByRole('button', { name: 'Hapus', exact: true }).click();
       await expect(page.getByText('Uji Gate Tugas Tanpa Tanggal')).toHaveCount(0);
 
       await page.goto('/pengaturan');
+      await page.getByRole('button', { name: 'Tambah kategori' }).click();
       const tambah = page.getByRole('form', { name: 'Tambah kategori' });
       await tambah.getByRole('textbox').fill('Uji Gate Kategori');
-      await tambah.getByRole('button').click();
+      await tambah.getByRole('button', { name: 'Tambah kategori' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
       await expect(page.getByRole('heading', { name: 'Uji Gate Kategori' })).toBeVisible();
       await page.getByRole('button', { name: 'Hapus Uji Gate Kategori' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click();
@@ -373,7 +385,7 @@ for (const [viewport, ukuran] of Object.entries(VIEWPORT)) {
       await page.goto('/halaman-yang-tidak-ada');
       await expect(page).toHaveTitle('Halaman tidak ditemukan | Rendy & Dinar');
       await expect(page.getByRole('navigation', { name: 'Navigasi utama' })).toHaveCount(0);
-      await page.getByRole('link', { name: 'Kembali ke dashboard' }).click();
+      await page.getByRole('link', { name: 'Kembali ke beranda' }).click();
       await expect(page).toHaveURL(/\/$/);
     });
   });

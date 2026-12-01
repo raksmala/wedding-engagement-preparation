@@ -18,10 +18,10 @@ test('tanpa sesi, / mengalihkan ke /login', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Masuk dengan Google' })).toBeVisible();
 });
 
-test('setelah dev-login, / menampilkan Dashboard', async ({ page }) => {
+test('setelah dev-login, / menampilkan Beranda', async ({ page }) => {
   await page.goto(`/api/dev-login?email=${EMAIL}`);
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Beranda' })).toBeVisible();
 });
 
 test('dev-login menolak email di luar @test.local', async ({ request }) => {

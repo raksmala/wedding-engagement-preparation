@@ -45,16 +45,26 @@ async function vendorBerharga(): Promise<void> {
   if (e4) throw e4;
 }
 
+// Form Share Link ada di sheet yang dibuka dari kepala halaman.
+async function bukaSheetBuat(page: Page) {
+  await page.getByRole('button', { name: 'Buat link' }).click();
+  const form = page.getByRole('form', { name: 'Form Share Link' });
+  await expect(form).toBeVisible();
+  return form;
+}
+
 const daftar = (page: Page) => page.getByRole('list', { name: 'Daftar Share Link' });
 const kartu = (page: Page, label: string) =>
   daftar(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: label, exact: true }) });
 
 async function buatLinkDariForm(page: Page, label: string): Promise<string> {
   await page.goto('/share');
-  const form = page.getByRole('form', { name: 'Form Share Link' });
+  const form = await bukaSheetBuat(page);
   await form.getByLabel('Nama link').fill(label);
   await form.getByRole('button', { name: 'Buat link' }).click();
-  await expect(form.getByRole('status')).toContainText('Share Link dibuat');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  // Setelah berhasil, fokus pindah ke judul daftar.
+  await expect(page.getByRole('heading', { level: 2, name: 'Daftar Share Link' })).toBeFocused();
   const item = kartu(page, label);
   await expect(item).toContainText('Aktif');
   return urlLengkap(page, label);
@@ -91,11 +101,13 @@ test('share link default tanpa keuangan, dibuka tanpa sesi, lalu dicabut', async
   await page.goto('/share');
 
   // Centang default: Acara, Vendor, Tugas. Keuangan tidak.
-  const form = page.getByRole('form', { name: 'Form Share Link' });
+  const form = await bukaSheetBuat(page);
   await expect(form.getByRole('checkbox', { name: 'Acara' })).toBeChecked();
   await expect(form.getByRole('checkbox', { name: 'Vendor' })).toBeChecked();
   await expect(form.getByRole('checkbox', { name: 'Tugas' })).toBeChecked();
   await expect(form.getByRole('checkbox', { name: 'Keuangan' })).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   const url = await buatLinkDariForm(page, LABEL);
   await expect(kartu(page, LABEL)).toContainText('Bagian: Acara, Vendor, Tugas');
@@ -169,7 +181,7 @@ test('salin link menampilkan "Link disalin"', async ({ page, context }) => {
 test('dengan keuangan, Pembaca melihat Rupiah', async ({ page, browser }) => {
   await vendorBerharga();
   await page.goto('/share');
-  const form = page.getByRole('form', { name: 'Form Share Link' });
+  const form = await bukaSheetBuat(page);
   await form.getByLabel('Nama link').fill('Uji Dengan Keuangan');
   await form.getByRole('checkbox', { name: 'Keuangan' }).check();
   await form.getByRole('button', { name: 'Buat link' }).click();
@@ -192,7 +204,7 @@ test('dengan keuangan, Pembaca melihat Rupiah', async ({ page, browser }) => {
 
 test('form menolak nama link kosong dan tanpa bagian', async ({ page }) => {
   await page.goto('/share');
-  const form = page.getByRole('form', { name: 'Form Share Link' });
+  const form = await bukaSheetBuat(page);
   await form.getByRole('button', { name: 'Buat link' }).click();
   await expect(form.getByRole('alert')).toHaveText('Nama link wajib diisi.');
 
@@ -240,4 +252,25 @@ test('halaman share dan Pembaca tidak melebar di 375px, tap target 44px', async 
   } finally {
     await konteks.close();
   }
+});
+
+test('sheet Buat link: fokus masuk saat dibuka, Escape mengembalikan fokus ke pemicu', async ({ page }) => {
+  await page.goto('/share');
+  await expect(page.getByRole('link', { name: 'Kembali ke Lainnya' })).toHaveAttribute('href', '/lainnya');
+  const pemicu = page.getByRole('button', { name: 'Buat link' });
+  await pemicu.click();
+  const dialog = page.getByRole('dialog', { name: 'Buat link' });
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(pemicu).toBeFocused();
+});
+
+test('status Aktif dan Dicabut tampil sebagai chip', async ({ page }) => {
+  await buatLinkDariForm(page, 'Uji Chip');
+  await expect(kartu(page, 'Uji Chip').locator('.chip-aksen', { hasText: 'Aktif' })).toBeVisible();
+  await kartu(page, 'Uji Chip').getByRole('button', { name: 'Cabut Uji Chip' }).click();
+  await page.getByRole('dialog', { name: 'Cabut Share Link?' }).getByRole('button', { name: 'Cabut' }).click();
+  await expect(kartu(page, 'Uji Chip').locator('.chip-lembut', { hasText: 'Dicabut' })).toBeVisible();
 });

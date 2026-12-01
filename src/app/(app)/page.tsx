@@ -1,7 +1,8 @@
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { Kosong } from '@/components/Kosong';
 import { createClient } from '@/lib/supabase/server';
 import { hariIniJakarta, kelompokJatuhTempo } from '@/lib/tanggal';
+import { RingkasanBeranda } from './RingkasanBeranda';
 import { ItemAgenda, type BarisAgenda } from './ItemAgenda';
 
 type Kelompok = 'terlambat' | 'hari_ini' | 'tujuh_hari';
@@ -18,7 +19,7 @@ export default async function DashboardPage() {
 
   // Semua baris agenda dibaca, lalu dikelompokkan di server dengan tanggal Asia/Jakarta.
   // Yang jatuh tempo lebih dari 7 hari lagi tidak ditampilkan.
-  const [agenda, vendor, tugas, editor, acara, pihak] = await Promise.all([
+  const [agenda, vendor, tugas, tugasBelum, kontrak, editor, acara, pihak] = await Promise.all([
     supabase
       .from('agenda')
       .select('jenis, id, judul, jatuh_tempo, pic_id, vendor_id, acara_id, nominal')
@@ -27,12 +28,14 @@ export default async function DashboardPage() {
     supabase.from('vendor').select('id, nama'),
     // Hanya jumlah, untuk membedakan "belum ada data sama sekali" dari "semua sudah selesai".
     supabase.from('tugas').select('id', { count: 'exact', head: true }),
+    supabase.from('tugas').select('id', { count: 'exact', head: true }).eq('status', 'belum'),
+    supabase.from('ringkasan_kontrak').select('sisa'),
     supabase.from('editor').select('id, nama'),
     supabase.from('acara').select('id, nama'),
     // Tandai dibayar hanya menerima Pihak yang tidak diarsipkan.
     supabase.from('pihak').select('id, nama').eq('arsip', false).order('urutan').order('nama'),
   ]);
-  if (agenda.error || vendor.error || tugas.error || editor.error || acara.error || pihak.error) {
+  if (agenda.error || vendor.error || tugas.error || tugasBelum.error || kontrak.error || editor.error || acara.error || pihak.error) {
     throw new Error('Gagal memuat dashboard');
   }
 
@@ -41,7 +44,7 @@ export default async function DashboardPage() {
   if (vendor.data.length === 0 && (tugas.count ?? 0) === 0) {
     return (
       <>
-        <JudulHalaman judul="Dashboard" />
+        <KepalaHalaman judul="Beranda" />
         <Kosong
           pesan="Belum ada jadwal yang perlu dikerjakan. Mulai dengan mencatat vendor pertama."
           aksi={{ label: 'Tambah vendor', href: '/vendor/baru' }}
@@ -49,6 +52,12 @@ export default async function DashboardPage() {
       </>
     );
   }
+
+  // Hanya sisa positif yang dijumlah, supaya kelebihan bayar di satu Kontrak tidak mengurangi total.
+  const sisaTagihan = kontrak.data.reduce((total, k) => {
+    const sisa = Number(k.sisa);
+    return sisa > 0 ? total + sisa : total;
+  }, 0);
 
   const hariIni = hariIniJakarta();
   const namaVendor = new Map(vendor.data.map((v) => [v.id, v.nama]));
@@ -80,7 +89,8 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <JudulHalaman judul="Dashboard" />
+      <KepalaHalaman judul="Beranda" />
+      <RingkasanBeranda sisaTagihan={sisaTagihan} tugasBelum={tugasBelum.count ?? 0} />
       {KELOMPOK.map(({ kunci, judul, kosong }) => {
         const isi = grup[kunci];
         const idJudul = `kelompok-${kunci}`;

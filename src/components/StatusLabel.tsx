@@ -13,6 +13,13 @@ export const LABEL_STATUS_VENDOR: Record<StatusVendor, string> = {
 
 type Warna = 'aksen' | 'primer' | 'lembut' | 'teks';
 
+const KELAS_CHIP: Record<Warna, string> = {
+  primer: 'chip-primer',
+  aksen: 'chip-aksen',
+  teks: 'chip-netral',
+  lembut: 'chip-lembut',
+};
+
 const TAMPIL: Record<StatusVendor | StatusLain, { label: string; warna: Warna }> = {
   kandidat: { label: LABEL_STATUS_VENDOR.kandidat, warna: 'teks' },
   survei_nego: { label: LABEL_STATUS_VENDOR.survei_nego, warna: 'teks' },
@@ -31,7 +38,7 @@ const TAMPIL: Record<StatusVendor | StatusLain, { label: string; warna: Warna }>
 // Status selalu berupa teks, warna hanya penegas.
 export function StatusLabel({ status }: { status: StatusVendor | StatusLain }) {
   const { label, warna } = TAMPIL[status];
-  return <span className={`status-label status-${warna}`}>{label}</span>;
+  return <span className={`chip ${KELAS_CHIP[warna]}`}>{label}</span>;
 }
 
 export type StatusPaket = Database['public']['Enums']['status_paket'];
@@ -44,5 +51,5 @@ export const LABEL_STATUS_PAKET: Record<StatusPaket, { label: string; warna: War
 
 export function StatusPaketLabel({ status }: { status: StatusPaket }) {
   const { label, warna } = LABEL_STATUS_PAKET[status];
-  return <span className={`status-label status-${warna}`}>{label}</span>;
+  return <span className={`chip ${KELAS_CHIP[warna]}`}>{label}</span>;
 }

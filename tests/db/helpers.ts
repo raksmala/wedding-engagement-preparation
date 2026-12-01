@@ -72,6 +72,19 @@ async function hapusPembayaranUji(): Promise<void> {
   if (error) throw error;
 }
 
+// Hapus per id persis: Pembayaran dari Kontrak Vendor itu, lalu Vendor-nya (Kontrak ikut cascade).
+export async function hapusVendorId(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { data: kontrak } = await admin.from('kontrak').select('id').in('vendor_id', ids);
+  const kids = (kontrak ?? []).map((k) => k.id);
+  if (kids.length > 0) {
+    const { error: e1 } = await admin.from('pembayaran').delete().in('kontrak_id', kids);
+    if (e1) throw e1;
+  }
+  const { error } = await admin.from('vendor').delete().in('id', ids);
+  if (error) throw error;
+}
+
 // Hapus Tugas berjudul "Uji ", Pembayaran milik Vendor "Uji ", lalu Vendor "Uji " itu sendiri.
 // Kontrak, Paket, Log Kontak, dan relasi Acara ikut terhapus lewat cascade.
 export async function hapusDataUji(): Promise<void> {

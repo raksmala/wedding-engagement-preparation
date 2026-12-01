@@ -1,4 +1,4 @@
-import { JudulHalaman } from '@/components/JudulHalaman';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { TombolGoogle } from './TombolGoogle';
 
 export default async function LoginPage({
@@ -9,20 +9,22 @@ export default async function LoginPage({
   const { error } = await searchParams;
 
   return (
-    <main style={{ padding: '2rem 1rem', maxWidth: 480, margin: '0 auto' }}>
-      <JudulHalaman judul="Rendy & Dinar" />
-      <p>Masuk untuk melihat persiapan pernikahan.</p>
-      {error === 'bukan-editor' && (
-        <p role="alert" className="pesan-galat">
-          Akun ini tidak terdaftar sebagai Editor.
-        </p>
-      )}
-      {error === 'gagal-masuk' && (
-        <p role="alert" className="pesan-galat">
-          Gagal masuk. Coba lagi.
-        </p>
-      )}
-      <TombolGoogle />
+    <main className="halaman-mandiri">
+      <KepalaHalaman judul="Rendy & Dinar" />
+      <section className="kartu" aria-label="Masuk">
+        <p>Masuk dengan akun Google yang terdaftar.</p>
+        {error === 'bukan-editor' && (
+          <p role="alert" className="pesan-galat">
+            Akun ini tidak terdaftar sebagai Editor.
+          </p>
+        )}
+        {error === 'gagal-masuk' && (
+          <p role="alert" className="pesan-galat">
+            Gagal masuk. Coba lagi.
+          </p>
+        )}
+        <TombolGoogle />
+      </section>
     </main>
   );
 }

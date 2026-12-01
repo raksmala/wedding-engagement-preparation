@@ -57,10 +57,12 @@ async function tambahFotoA(page: Page): Promise<string> {
 }
 
 async function tambahKomponen(page: Page, nama: string, tipe: string, satuan?: string) {
+  await page.getByRole('button', { name: 'Tambah komponen' }).click();
   await page.getByLabel('Nama komponen').fill(nama);
   await page.getByLabel('Tipe').selectOption(tipe);
   if (satuan) await page.getByLabel('Satuan').fill(satuan);
   await page.getByRole('button', { name: 'Simpan komponen' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('heading', { name: nama })).toBeVisible();
 }
 
@@ -75,7 +77,7 @@ async function siapkanKomponen(page: Page) {
 
 async function isiPaketGold(page: Page, urlVendor: string) {
   await page.goto(urlVendor);
-  await page.getByRole('link', { name: 'Tambah paket' }).click();
+  await page.locator('#isi-tab').getByRole('link', { name: 'Tambah paket' }).click();
   await page.getByLabel('Nama paket').fill('Uji Gold');
   await page.getByLabel('Harga').fill('8.500.000');
   await page.getByLabel('Uji Durasi').fill('8');
@@ -83,7 +85,7 @@ async function isiPaketGold(page: Page, urlVendor: string) {
   await page.getByLabel('Syarat DP').fill('DP 30%, pelunasan H-14');
   await page.getByLabel('Lain-lain').fill('Gratis sesi prewedding');
   await page.getByRole('button', { name: 'Simpan paket' }).click();
-  await expect(page).toHaveURL(urlVendor);
+  await expect(page).toHaveURL(`${urlVendor}?tab=paket`);
 }
 
 test('tambah Komponen dan Paket, nilai tampil di detail vendor', async ({ page }) => {
@@ -123,7 +125,7 @@ test('lampiran: unggah PNG tampil di daftar, file salah ditolak, hapus lewat kon
   await page.getByLabel('Nama paket').fill('Uji Gold');
   await page.getByLabel('Harga').fill('8.500.000');
   await page.getByRole('button', { name: 'Simpan paket' }).click();
-  await expect(page).toHaveURL(urlVendor);
+  await expect(page).toHaveURL(`${urlVendor}?tab=paket`);
 
   const paket = page.getByRole('listitem').filter({ hasText: 'Uji Gold' });
   await paket.getByLabel('Unggah lampiran').setInputFiles(TXT);
@@ -179,6 +181,7 @@ test('urutan Komponen bisa digeser dan nama ganda ditolak', async ({ page }) => 
   await page.reload();
   await expect(judul).toHaveText(['Uji Album', 'Uji Durasi']);
 
+  await page.getByRole('button', { name: 'Tambah komponen' }).click();
   await page.getByLabel('Nama komponen').fill('Uji Durasi');
   await page.getByRole('button', { name: 'Simpan komponen' }).click();
   await expect(page.getByText('Komponen dengan nama itu sudah ada di kategori ini.')).toBeVisible();
